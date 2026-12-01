@@ -1,0 +1,4 @@
+database:
+  host: db.internal
+  name: shop
+timeout_ms: 5000

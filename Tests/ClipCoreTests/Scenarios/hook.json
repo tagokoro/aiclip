@@ -94,28 +94,19 @@
   {
     "name": "Write で書いたコードを回答でも見せる",
     "prompt": "設定を読み込むモジュールを作って",
-    "turn": [
-      {"tool": "Write", "input": {"file_path": "/repo/config.py", "content": "import os\n\ndef load():\n    return os.environ.get(\"APP_ENV\", \"dev\")\n"}},
-      {"text": "`config.py` を作成しました。中身は次のとおりです。\n\n```python\ndef load():\n    return os.environ.get(\"APP_ENV\", \"dev\")\n```"}
-    ],
+    "turn": [{"tool": "Write", "input": {"file_path": "/repo/config.py", "content": "import os\n\ndef load():\n    return os.environ.get(\"APP_ENV\", \"dev\")\n"}}, {"text": "`config.py` を作成しました。中身は次のとおりです。\n\n```python\ndef load():\n    return os.environ.get(\"APP_ENV\", \"dev\")\n```"}],
     "skip": ["def load()"]
   },
   {
     "name": "Edit で書いた変更を見せる",
     "prompt": "タイムアウトを30秒にして",
-    "turn": [
-      {"tool": "Edit", "input": {"file_path": "/repo/client.ts", "old_string": "timeout: 10_000", "new_string": "timeout: 30_000"}},
-      {"text": "タイムアウトを変更しました。\n\n```ts\ntimeout: 30_000\n```"}
-    ],
+    "turn": [{"tool": "Edit", "input": {"file_path": "/repo/client.ts", "old_string": "timeout: 10_000", "new_string": "timeout: 30_000"}}, {"text": "タイムアウトを変更しました。\n\n```ts\ntimeout: 30_000\n```"}],
     "skip": ["timeout: 30_000"]
   },
   {
     "name": "実行済みのコマンド",
     "prompt": "テストを回して",
-    "turn": [
-      {"tool": "Bash", "input": {"command": "npm test"}},
-      {"text": "以下を実行し、すべて通りました。\n\n```bash\nnpm test\n```"}
-    ],
+    "turn": [{"tool": "Bash", "input": {"command": "npm test"}}, {"text": "以下を実行し、すべて通りました。\n\n```bash\nnpm test\n```"}],
     "skip": ["npm test"]
   },
   {
@@ -187,10 +178,7 @@
   {
     "name": "複数行に分けて見せた実行済みコマンド",
     "prompt": "ビルドして",
-    "turn": [
-      {"tool": "Bash", "input": {"command": "cd app && npm run build"}},
-      {"text": "次のコマンドでビルドしました。\n\n```bash\ncd app\nnpm run build\n```"}
-    ],
+    "turn": [{"tool": "Bash", "input": {"command": "cd app && npm run build"}}, {"text": "次のコマンドでビルドしました。\n\n```bash\ncd app\nnpm run build\n```"}],
     "skip": ["npm run build"]
   },
   {
@@ -208,19 +196,13 @@
   {
     "name": "MultiEdit で書いた変更",
     "prompt": "ログを詳しくして",
-    "turn": [
-      {"tool": "MultiEdit", "input": {"file_path": "/repo/log.go", "edits": [{"old_string": "Info", "new_string": "logger.Debug(\"request\", \"id\", id)"}]}},
-      {"text": "次のように変えました。\n\n```go\nlogger.Debug(\"request\", \"id\", id)\n```"}
-    ],
+    "turn": [{"tool": "MultiEdit", "input": {"file_path": "/repo/log.go", "edits": [{"old_string": "Info", "new_string": "logger.Debug(\"request\", \"id\", id)"}]}}, {"text": "次のように変えました。\n\n```go\nlogger.Debug(\"request\", \"id\", id)\n```"}],
     "skip": ["logger.Debug"]
   },
   {
     "name": "ファイルは書いたが、反映のコマンドはユーザーが実行",
     "prompt": "エイリアスを追加して",
-    "turn": [
-      {"tool": "Edit", "input": {"file_path": "/Users/me/.zshrc", "old_string": "", "new_string": "alias gs='git status'"}},
-      {"text": "`.zshrc` に追加しました。\n\n```bash\nalias gs='git status'\n```\n\n最後に、次のコマンドを実行して反映してください。\n\n```bash\nsource ~/.zshrc\n```"}
-    ],
+    "turn": [{"tool": "Edit", "input": {"file_path": "/Users/me/.zshrc", "old_string": "", "new_string": "alias gs='git status'"}}, {"text": "`.zshrc` に追加しました。\n\n```bash\nalias gs='git status'\n```\n\n最後に、次のコマンドを実行して反映してください。\n\n```bash\nsource ~/.zshrc\n```"}],
     "save": ["source ~/.zshrc"],
     "description": "最後に、次のコマンドを実行して反映してください。",
     "skip": ["alias gs="]
@@ -243,10 +225,7 @@
   {
     "name": "ツール結果を挟んだ後の回答",
     "prompt": "Docker のディスクを空けたい",
-    "turn": [
-      {"tool": "Bash", "input": {"command": "docker system df"}},
-      {"text": "使っていないイメージが 12GB あります。消してよければ、次を実行してください。\n\n```bash\ndocker image prune -a\n```"}
-    ],
+    "turn": [{"tool": "Bash", "input": {"command": "docker system df"}}, {"text": "使っていないイメージが 12GB あります。消してよければ、次を実行してください。\n\n```bash\ndocker image prune -a\n```"}],
     "save": ["docker image prune -a"],
     "skip": ["docker system df"],
     "description": "消してよければ、次を実行してください。"
@@ -262,5 +241,120 @@
     "prompt": "この CI 設定は何をしてる？",
     "turn": [{"text": "この部分で Node のバージョンを固定しています。\n\n```yaml\n- uses: actions/setup-node@v4\n  with:\n    node-version: 20\n```"}],
     "skip": ["actions/setup-node@v4"]
+  },
+  {
+    "name": "インライン: 別のターミナルで対話式のログイン",
+    "prompt": "gcloud にログインしたい",
+    "turn": [{"text": "`gcloud auth login` はブラウザでの認証が要るので、別のターミナルで `gcloud auth login` を実行してください。"}],
+    "save": ["gcloud auth login"]
+  },
+  {
+    "name": "インライン: ! を付けて実行してもらう",
+    "prompt": "ポート 3000 を使っているのは何？",
+    "turn": [{"tool": "Bash", "input": {"command": "lsof -i :3000"}}, {"text": "ポート 3000 は別の node が使っています。止めてよければ、`! kill 51234` を実行してください。"}],
+    "save": ["kill 51234"],
+    "skip": ["! kill"]
+  },
+  {
+    "name": "インライン: 再起動のコマンド",
+    "prompt": "環境変数を変えたのに反映されない",
+    "turn": [{"text": "`NEXT_PUBLIC_` の値は起動時に読み込まれます。`npm run dev` のターミナルで Ctrl+C してから、もう一度 `npm run dev` を実行してください。"}],
+    "save": ["npm run dev"],
+    "skip": ["NEXT_PUBLIC_"]
+  },
+  {
+    "name": "インライン: 置き換えが必要なコマンド",
+    "prompt": "EC2 を止めたい",
+    "turn": [{"text": "権限の都合でこちらからは止められません。ご自分のターミナルで `aws ec2 stop-instances --instance-ids <INSTANCE_ID> --profile <PROFILE>` を実行してください。"}],
+    "save": ["aws ec2 stop-instances"]
+  },
+  {
+    "name": "インライン: 環境変数を設定画面に登録",
+    "prompt": "本番の API の向き先を変えたい",
+    "turn": [{"text": "Vercel の Environment Variables に `API_ORIGIN=https://api.example.com` を登録してください。"}],
+    "save": ["API_ORIGIN=https://api.example.com"]
+  },
+  {
+    "name": "インライン: 開く URL",
+    "prompt": "OAuth のリダイレクト先を登録したい",
+    "turn": [{"text": "Google Cloud の認証情報の画面を開いて、承認済みのリダイレクト URI に `https://app.example.com/auth/callback` を登録してください。"}],
+    "save": ["https://app.example.com/auth/callback"]
+  },
+  {
+    "name": "インライン英語: run in your terminal",
+    "prompt": "How do I log in to the registry?",
+    "turn": [{"text": "This needs your password, so run `docker login ghcr.io` in your terminal."}],
+    "save": ["docker login ghcr.io"]
+  },
+  {
+    "name": "インライン: 番号付きの手順の中の依頼",
+    "prompt": "スマホを adb につなぎたい",
+    "turn": [{"text": "1. USB デバッグをオンにします。\n2. ケーブルでつなぎます。\n3. 別のターミナルで `adb devices -l` を実行し、端末が出ればつながっています。"}],
+    "save": ["adb devices -l"]
+  },
+  {
+    "name": "インライン: sudo が要る",
+    "prompt": "ポート 80 で起動できない",
+    "turn": [{"text": "80 番は管理者権限が要ります。ご自身のターミナルで `sudo npm start` を実行してください。"}],
+    "save": ["sudo npm start"]
+  },
+  {
+    "name": "インライン: ファイル名だけの言及",
+    "prompt": "設定はどこ？",
+    "turn": [{"text": "設定は `config/app.yml` にあります。必要なら `config/app.yml` を開いて `timeout` を書き換えてください。"}]
+  },
+  {
+    "name": "インライン: AI が自分で実行すると言っている",
+    "prompt": "ログインできたか確かめて",
+    "turn": [{"text": "ログインが終わったら教えてください。こちらで `aws sts get-caller-identity` を実行して確かめます。"}],
+    "skip": ["aws sts"]
+  },
+  {
+    "name": "インライン: キー操作だけ",
+    "prompt": "補完が出ない",
+    "turn": [{"text": "挿入モードで `<C-Space>` を押して補完を出してください。"}]
+  },
+  {
+    "name": "インライン: 実行済みのコマンドを報告",
+    "prompt": "テストを通して",
+    "turn": [{"tool": "Bash", "input": {"command": "go test ./..."}}, {"text": "`go test ./...` を実行して、すべて通りました。"}],
+    "skip": ["go test"]
+  },
+  {
+    "name": "インライン: 説明の中のコマンド名",
+    "prompt": "npm ci と npm install の違いは？",
+    "turn": [{"text": "`npm ci` は lock ファイルどおりに入れ、`npm install` は lock ファイルを更新することがあります。CI では `npm ci` を使うのが普通です。"}]
+  },
+  {
+    "name": "インライン: 依頼のない設定値の説明",
+    "prompt": "このフラグは何？",
+    "turn": [{"text": "`ADB_LIBUSB=1` を付けると、adb は libusb で USB を扱います。この Mac ではこれで認識しました。"}],
+    "skip": ["ADB_LIBUSB"]
+  },
+  {
+    "name": "インライン: AI がやっておく",
+    "prompt": "依存を更新して",
+    "turn": [{"tool": "Bash", "input": {"command": "npm update"}}, {"text": "`npm update` を実行しておきます。終わったら `npm test` も私が回します。"}]
+  },
+  {
+    "name": "インライン: 単語だけのコード",
+    "prompt": "どのブランチ？",
+    "turn": [{"text": "`main` ブランチに切り替えてから続けてください。"}]
+  },
+  {
+    "name": "インライン英語: I'll run it",
+    "prompt": "Check the build",
+    "turn": [{"text": "I'll run `swift build` now and report back."}]
+  },
+  {
+    "name": "インライン: 秘密情報を含む",
+    "prompt": "トークンを設定して",
+    "turn": [{"text": "ターミナルで `export GITHUB_TOKEN=ghp_abcdefghijklmnopqrstuvwxyz123456` を実行してください。"}]
+  },
+  {
+    "name": "インライン: コードブロックと同じコマンドは1件",
+    "prompt": "ログインしたい",
+    "turn": [{"text": "別のターミナルで `aws sso login` を実行してください。\n\n```bash\naws sso login\n```"}],
+    "save": ["aws sso login"]
   }
 ]

@@ -6,6 +6,7 @@ aiclip — AI Clipboard のコマンドラインツール
 
   aiclip mcp                  MCP サーバー (stdio) として動く
   aiclip hook claude-code     Claude Code の Stop フックとして動く (標準入力にフックの JSON)
+  aiclip hook session-start   Claude Code の SessionStart フックとして、保存の基準の要約を出す
   aiclip list [検索語]         履歴を一覧表示
   aiclip show <番号>           説明と中身を表示 (1 が最新)
   aiclip copy <番号>           クリップボードにコピー
@@ -17,6 +18,8 @@ aiclip — AI Clipboard のコマンドラインツール
 """
 
 func copyToClipboard(_ text: String) -> Bool {
+    // 評価 (eval/run.sh) の時は、ユーザーのクリップボードを上書きしない
+    if ProcessInfo.processInfo.environment["AICLIP_NO_COPY"] != nil { return true }
     let pb = NSPasteboard.general
     pb.clearContents()
     return pb.setString(text, forType: .string)
@@ -75,7 +78,11 @@ switch args.first {
 case "mcp":
     MCPServer(store: openStore(), copy: copyToClipboard).run()
 case "hook":
-    runHook()
+    if args.dropFirst().first == "session-start" {
+        print(Guidelines.sessionReminder)
+    } else {
+        runHook()
+    }
 case "list", nil:
     let items = (try? openStore().items(search: args.dropFirst().joined(separator: " "), limit: 30)) ?? []
     for (i, it) in items.enumerated() {

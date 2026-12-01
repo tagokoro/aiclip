@@ -1,0 +1,11 @@
+{
+  "name": "shop-api",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "pg": "^8.11.0"
+  }
+}
