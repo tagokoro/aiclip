@@ -9,7 +9,8 @@ AI の回答から「ユーザーが手で持ち出すもの」を一文の説�
 
 - macOS のみ。最初は Apple の署名なしの DMG で配り、自己署名の証明書で毎回同じように署名して、更新でアクセシビリティの許可が外れないようにする。利用者が増えたら Developer ID の署名と公証に切り替える。
 - 連携先は Claude Code（MCP と Stop フック）、Claude Desktop、Cursor、VS Code（いずれも MCP）。
-- AI が保存するのは「会話の外へ、ユーザーが手で持ち出して使うもの」だけ。基準は `Sources/ClipCore/Guidelines.swift`（MCP の instructions として渡す）。
+- AI が保存するのは「会話の外へ、ユーザーが手で持ち出して使うもの」だけ。基準の正本は `docs/saving-rules.md`、AI に渡す英語版は `Sources/ClipCore/Guidelines.swift`（MCP の instructions、ツールの説明、Claude Code の SessionStart フック）。基準を変えたら両方を揃え、`swift test` と `eval/run.sh`（有料、流す前にユーザーに確認）で測る。
+- ユーザーの CLAUDE.md などのルールファイルは書き換えない。
 - 説明（description）は短い一文。長いものは保存時に最初の一文だけ残す（`Text.oneSentence`）。
 - ポップアップは「検索欄 / 概要を1行ずつ / 選んだ行だけ中身が広がる」の形。
 - 呼び出すキーは設定画面で自由に変えられる（初期値 ⌥V）。
@@ -20,7 +21,10 @@ AI の回答から「ユーザーが手で持ち出すもの」を一文の説�
 - `Sources/ClipCore`: モデル、SQLite ストア（WAL・trigram の全文検索）、判定ロジック（フック）、MCP サーバー、各ツールへの登録
 - `Sources/aiclip`: CLI（`mcp` / `hook claude-code` / `install` / `uninstall` / `status` / `list` など）。アプリに同梱する
 - `Sources/AIClipboardApp`: メニューバー常駐アプリ（AppKit ＋ SwiftUI）
-- `scripts/bundle.sh`: `build/AI Clipboard.app` を組み立てる。`--install` で `~/Applications` に置く
+- `Resources/Localizable.xcstrings`: 画面の文字列の英語訳。`scripts/sync-strings.sh` でソースから集める
+- `scripts/bundle.sh`: `build/AI Clipboard.app` を組み立てる（universal、Sparkle 同梱）。`--install` で `~/Applications` に置く
+- `scripts/make-signing-keys.sh`: 署名の証明書と Sparkle の鍵を `~/.ai-clipboard-signing` に一度だけ作る。`make-dmg.sh` / `release.sh`: DMG と appcast を作る
+- `.github/workflows`: CI（テスト）とリリース（タグ v* で署名して GitHub Release へ）
 - `legacy/`: 最初の試作（Python 版）。参考用で、使っていない
 
 ## 開発の決まりごと

@@ -84,7 +84,7 @@ Claude Code や Cursor では、AI がファイルを直接編集したりコマ
 
 1. **MCP の `initialize` 応答の `instructions`**: 基準の全文をここに書きます。MCP に対応したどのツールでも読まれるので、主な置き場所にします。
 2. **ツールの説明と各項目の説明**: 要約版を書きます。
-3. **任意で、ルールファイルにも書き出す**: `aiclip install --rules claude|cursor|agents` で CLAUDE.md、`.cursor/rules`、AGENTS.md に追記します。
+3. **Claude Code の SessionStart フック**: セッションの最初に短い要約を渡します（`aiclip hook session-start`）。ユーザーの CLAUDE.md は書き換えません（配布の形として押し付けになるため。2026-12-01 に方針変更）。基準の正本は `docs/saving-rules.md`。
 4. **Claude Code の Stop フック**: AI が保存を忘れた時の補助として残し、同じ基準を機械的に当てはめます。
    - そのターンに AI が MCP で保存していれば、何もしない（AI の判断を優先）。
    - 会話記録の tool_use を読み、Write / Edit で書いた中身や Bash で実行したコマンドと一致するコードブロックは除外。
@@ -152,7 +152,7 @@ scripts/           release.sh（署名、公証、DMG、appcast）
 ### 配布（最初は Apple の署名なしの DMG）
 
 - **自己署名の証明書で毎回同じように署名する**: 署名用の証明書を一度だけ作り、リリースのたびにそれで署名します。今の `build.sh` のアドホック署名だと、ビルドのたびに署名の要件が変わるので、アクセシビリティの許可が外れます。同じ証明書で署名すれば要件が変わらないので、更新しても許可が残ります（M3 で実際に確かめる）。証明書は CI の Secrets に置き、なくさないよう別にバックアップします。
-- **配り方**: DMG を GitHub Releases に置きます。DMG を開くとアプリを Applications にドラッグする画面が出るようにします（`create-dmg`）。
+- **配り方**: DMG を GitHub Releases に置きます。DMG を開くとアプリを Applications にドラッグする画面が出るようにします（`hdiutil` で作り、Applications へのリンクを並べる）。
 - **自動更新**: Sparkle 2 を使います。更新ファイルは Sparkle 独自の EdDSA 鍵で署名するので、Apple の署名がなくても改ざんを防げます。
 - **初回起動の案内**: 公証していないので、初回は「開発元を確認できない」と止められます。README とダウンロードページに次の手順を画像付きで載せます。
   - macOS 15 以降: 開こうとして止められた後、「システム設定 → プライバシーとセキュリティ」の「このまま開く」を押す
