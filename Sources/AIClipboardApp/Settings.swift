@@ -21,16 +21,28 @@ final class AppSettings: ObservableObject {
     @Published var retentionDays: Int { didSet { defaults.set(retentionDays, forKey: "retentionDays") } }
     @Published var onboarded: Bool { didSet { defaults.set(onboarded, forKey: "onboarded") } }
 
+    // ポップアップの表示
+    @Published var pickerLimit: Int { didSet { defaults.set(pickerLimit, forKey: "pickerLimit") } }
+    @Published var density: RowDensity { didSet { defaults.set(density.rawValue, forKey: "density") } }
+    @Published var listInfo: ListInfo { didSet { defaults.set(listInfo.rawValue, forKey: "listInfo") } }
+    @Published var appearance: Appearance { didSet { defaults.set(appearance.rawValue, forKey: "appearance") } }
+    @Published var pickerPosition: PickerPosition { didSet { defaults.set(pickerPosition.rawValue, forKey: "pickerPosition") } }
+
     init() {
         defaults = Store.sharedDefaults
         defaults.register(defaults: ["watchEnabled": true, "maxItems": 500, "retentionDays": 0,
-                                     "excludedApps": AppSettings.defaultExcludedApps])
+                                     "excludedApps": AppSettings.defaultExcludedApps, "pickerLimit": 100])
         hotkey = (defaults.data(forKey: "hotkey")).flatMap { try? JSONDecoder().decode(KeyCombo.self, from: $0) } ?? .default
         watchEnabled = defaults.bool(forKey: "watchEnabled")
         excludedApps = defaults.stringArray(forKey: "excludedApps") ?? AppSettings.defaultExcludedApps
         maxItems = defaults.integer(forKey: "maxItems")
         retentionDays = defaults.integer(forKey: "retentionDays")
         onboarded = defaults.bool(forKey: "onboarded")
+        pickerLimit = defaults.integer(forKey: "pickerLimit")
+        density = defaults.string(forKey: "density").flatMap(RowDensity.init) ?? .standard
+        listInfo = defaults.string(forKey: "listInfo").flatMap(ListInfo.init) ?? .kind
+        appearance = defaults.string(forKey: "appearance").flatMap(Appearance.init) ?? .system
+        pickerPosition = defaults.string(forKey: "pickerPosition").flatMap(PickerPosition.init) ?? .caret
     }
 
     private func save<T: Encodable>(_ value: T, _ key: String) {
@@ -66,6 +78,38 @@ final class AppSettings: ObservableObject {
             hotkey = combo
         }
     }
+}
+
+/// ポップアップの行の詰め具合。
+enum RowDensity: String {
+    case standard, compact
+}
+
+/// ポップアップの閉じた行に出す情報。
+enum ListInfo: String {
+    case summary  // 説明だけ
+    case kind     // 説明と、右端に種類
+    case details  // 説明の下に、種類・行数・時刻・貼り付け先の行
+}
+
+/// 明るさ。アプリの画面すべてに効く。
+enum Appearance: String {
+    case system, light, dark
+
+    var nsAppearance: NSAppearance? {
+        switch self {
+        case .system: return nil
+        case .light: return NSAppearance(named: .aqua)
+        case .dark: return NSAppearance(named: .darkAqua)
+        }
+    }
+}
+
+/// ポップアップを出す位置。
+enum PickerPosition: String {
+    case caret   // 文字入力位置のそば (わからなければマウスのそば)
+    case mouse
+    case center  // マウスがある画面の中央
 }
 
 extension KeyCombo {
