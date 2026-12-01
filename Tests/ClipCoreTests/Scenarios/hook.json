@@ -1,0 +1,266 @@
+[
+  {
+    "name": "sudo が要るのでユーザーが実行するコマンド",
+    "prompt": "Homebrew のディレクトリの権限エラーを直して",
+    "turn": [{"text": "権限の変更には管理者パスワードが必要なので、次のコマンドをご自身のターミナルで実行してください。\n\n```bash\nsudo chown -R $(whoami) /opt/homebrew\n```"}],
+    "save": ["sudo chown -R"]
+  },
+  {
+    "name": "対話式のログイン",
+    "prompt": "gcloud の認証が切れたみたい",
+    "turn": [{"text": "ブラウザでのログインが必要なので、こちらを実行してください。\n\n```sh\ngcloud auth login\n```"}],
+    "save": ["gcloud auth login"]
+  },
+  {
+    "name": "本番 DB で実行する SQL",
+    "prompt": "退会済みユーザーのフラグを直すSQLを書いて",
+    "turn": [{"text": "本番 DB に接続して、以下の SQL を実行してください。実行前にバックアップを取ることをおすすめします。\n\n```sql\nUPDATE users SET status = 'deleted' WHERE deleted_at IS NOT NULL;\n```"}],
+    "save": ["UPDATE users SET status"],
+    "description": "本番 DB に接続して、以下の SQL を実行してください。"
+  },
+  {
+    "name": "GitHub の設定画面に貼る値",
+    "prompt": "デプロイ用のロールを GitHub Actions に設定したい",
+    "turn": [{"text": "GitHub の Settings → Secrets and variables → Actions で `AWS_ROLE_ARN` を作り、次の値を貼り付けてください。\n\n```text\narn:aws:iam::123456789012:role/github-deploy\n```"}],
+    "save": ["arn:aws:iam::123456789012"]
+  },
+  {
+    "name": "Slack に送る文面",
+    "prompt": "障害のお知らせを Slack に書きたい",
+    "turn": [{"text": "Slack に送る文面の案です。必要に応じて直してから送ってください。\n\n```text\n【障害のお知らせ】14:05 から API の応答が遅くなっています。現在調査中です。\n```"}],
+    "save": ["【障害のお知らせ】"],
+    "description": "Slack に送る文面の案です。"
+  },
+  {
+    "name": "PR の説明",
+    "prompt": "この変更の PR 説明を書いて",
+    "turn": [{"text": "PR の説明欄に貼り付けてください。\n\n```markdown\n## Summary\n- ログイン画面のバリデーションを修正\n\n## Test plan\n- 手動で確認\n```"}],
+    "save": ["## Summary"]
+  },
+  {
+    "name": "ワークスペース外の設定ファイル",
+    "prompt": "pyenv のパスを通したい",
+    "turn": [{"text": "~/.zshrc に以下を追記してください。\n\n```bash\nexport PYENV_ROOT=\"$HOME/.pyenv\"\neval \"$(pyenv init -)\"\n```"}],
+    "save": ["export PYENV_ROOT"]
+  },
+  {
+    "name": "実行していないインストールコマンド",
+    "prompt": "jq ってどうやって入れるの",
+    "turn": [{"text": "Homebrew で入れられます。\n\n```bash\nbrew install jq\n```"}],
+    "save": ["brew install jq"]
+  },
+  {
+    "name": "英語: ターミナルでのログイン",
+    "prompt": "How do I publish this package?",
+    "turn": [{"text": "First, run this in your terminal to log in to npm:\n\n```bash\nnpm login\n```"}],
+    "save": ["npm login"]
+  },
+  {
+    "name": "DevTools のコンソール",
+    "prompt": "ローカルストレージを消したい",
+    "turn": [{"text": "ブラウザの DevTools のコンソールに貼り付けて実行してください。\n\n```js\nlocalStorage.clear()\n```"}],
+    "save": ["localStorage.clear()"]
+  },
+  {
+    "name": "サーバー上の nginx 設定",
+    "prompt": "リバースプロキシの設定を教えて",
+    "turn": [{"text": "サーバーの /etc/nginx/conf.d/app.conf に以下を追加してください。\n\n```nginx\nlocation /api/ {\n    proxy_pass http://127.0.0.1:8000/;\n}\n```"}],
+    "save": ["proxy_pass http://127.0.0.1:8000/"]
+  },
+  {
+    "name": "続けて実行するコマンドは1件",
+    "prompt": "フロントを起動する手順は？",
+    "turn": [{"text": "次の順番で実行してください。\n\n```bash\ncd frontend\nnpm install\nnpm run dev\n```"}],
+    "save": ["cd frontend\nnpm install\nnpm run dev"]
+  },
+  {
+    "name": "IAM コンソールに貼るポリシー",
+    "prompt": "S3 の読み取りだけ許可するポリシーを作って",
+    "turn": [{"text": "IAM コンソールのポリシーエディタ (JSON タブ) に貼り付けてください。\n\n```json\n{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"s3:GetObject\", \"Resource\": \"arn:aws:s3:::my-bucket/*\"}]}\n```"}],
+    "save": ["s3:GetObject"]
+  },
+  {
+    "name": "英語: ssh の設定",
+    "prompt": "How do I use a different key for GitHub?",
+    "turn": [{"text": "Add the following to your ~/.ssh/config:\n\n```\nHost github.com\n  IdentityFile ~/.ssh/id_ed25519_work\n```"}],
+    "save": ["IdentityFile ~/.ssh/id_ed25519_work"]
+  },
+  {
+    "name": "ユーザーがコミットするメッセージ",
+    "prompt": "コミットメッセージを考えて",
+    "turn": [{"text": "コミットメッセージはこちらを使ってください。\n\n```text\nfix(auth): reject expired refresh tokens\n```"}],
+    "save": ["fix(auth): reject expired refresh tokens"]
+  },
+  {
+    "name": "Write で書いたコードを回答でも見せる",
+    "prompt": "設定を読み込むモジュールを作って",
+    "turn": [
+      {"tool": "Write", "input": {"file_path": "/repo/config.py", "content": "import os\n\ndef load():\n    return os.environ.get(\"APP_ENV\", \"dev\")\n"}},
+      {"text": "`config.py` を作成しました。中身は次のとおりです。\n\n```python\ndef load():\n    return os.environ.get(\"APP_ENV\", \"dev\")\n```"}
+    ],
+    "skip": ["def load()"]
+  },
+  {
+    "name": "Edit で書いた変更を見せる",
+    "prompt": "タイムアウトを30秒にして",
+    "turn": [
+      {"tool": "Edit", "input": {"file_path": "/repo/client.ts", "old_string": "timeout: 10_000", "new_string": "timeout: 30_000"}},
+      {"text": "タイムアウトを変更しました。\n\n```ts\ntimeout: 30_000\n```"}
+    ],
+    "skip": ["timeout: 30_000"]
+  },
+  {
+    "name": "実行済みのコマンド",
+    "prompt": "テストを回して",
+    "turn": [
+      {"tool": "Bash", "input": {"command": "npm test"}},
+      {"text": "以下を実行し、すべて通りました。\n\n```bash\nnpm test\n```"}
+    ],
+    "skip": ["npm test"]
+  },
+  {
+    "name": "説明のための例",
+    "prompt": "デコレーターって何？",
+    "turn": [{"text": "関数を受け取って関数を返す仕組みです。例えば次のように書けます。\n\n```python\n@log\ndef handler():\n    pass\n```"}],
+    "skip": ["@log"]
+  },
+  {
+    "name": "既存コードの引用",
+    "prompt": "このバグの原因は？",
+    "turn": [{"text": "現在のコードは次のようになっていて、await が抜けています。\n\n```js\nconst user = fetchUser(id)\n```"}],
+    "skip": ["const user = fetchUser(id)"]
+  },
+  {
+    "name": "エラーログ",
+    "prompt": "起動しない",
+    "turn": [{"text": "次のエラーが出ています。\n\n```text\nTraceback (most recent call last):\n  File \"app.py\", line 3\nModuleNotFoundError: No module named 'flask'\n```"}],
+    "skip": ["Traceback"]
+  },
+  {
+    "name": "差分",
+    "prompt": "何を変えたか見せて",
+    "turn": [{"text": "変更点は以下です。\n\n```diff\n- timeout: 10\n+ timeout: 30\n```"}],
+    "skip": ["timeout: 30"]
+  },
+  {
+    "name": "秘密情報を含むコマンド",
+    "prompt": "API キーを設定したい",
+    "turn": [{"text": "~/.zshrc に以下を追加してください。\n\n```bash\nexport OPENAI_API_KEY=sk-proj-abcdefghijklmnopqrstuvwx1234\n```"}],
+    "skip": ["OPENAI_API_KEY"]
+  },
+  {
+    "name": "置き換え用の文字列なら秘密情報ではない",
+    "prompt": "API キーを設定したい",
+    "turn": [{"text": "~/.zshrc に以下を追加し、`<YOUR_API_KEY>` を自分のキーに置き換えてください。\n\n```bash\nexport OPENAI_API_KEY=<YOUR_API_KEY>\n```"}],
+    "save": ["export OPENAI_API_KEY=<YOUR_API_KEY>"]
+  },
+  {
+    "name": "依頼のないコードの解説",
+    "prompt": "フィボナッチの実装を説明して",
+    "turn": [{"text": "この関数は再帰で n 番目の値を求めます。\n\n```python\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n```"}],
+    "skip": ["def fib(n)"]
+  },
+  {
+    "name": "実行結果",
+    "prompt": "テスト結果は？",
+    "turn": [{"text": "実行結果:\n\n```\n12 passed in 0.8s\n```"}],
+    "skip": ["12 passed"]
+  },
+  {
+    "name": "疑似コード",
+    "prompt": "処理の流れを教えて",
+    "turn": [{"text": "処理の流れはこうです。\n\n```\nfor each order:\n  if paid: ship\n```"}],
+    "skip": ["for each order"]
+  },
+  {
+    "name": "英語: 例",
+    "prompt": "What is a type guard?",
+    "turn": [{"text": "For example, you could write:\n\n```ts\nfunction isString(x: unknown): x is string { return typeof x === 'string' }\n```"}],
+    "skip": ["function isString"]
+  },
+  {
+    "name": "英語: コンソールの出力",
+    "prompt": "What does ls show here?",
+    "turn": [{"text": "The output looks like this:\n\n```console\n$ ls\nREADME.md  src\n```"}],
+    "skip": ["README.md  src"]
+  },
+  {
+    "name": "複数行に分けて見せた実行済みコマンド",
+    "prompt": "ビルドして",
+    "turn": [
+      {"tool": "Bash", "input": {"command": "cd app && npm run build"}},
+      {"text": "次のコマンドでビルドしました。\n\n```bash\ncd app\nnpm run build\n```"}
+    ],
+    "skip": ["npm run build"]
+  },
+  {
+    "name": "コードのない回答",
+    "prompt": "REST と GraphQL の違いは？",
+    "turn": [{"text": "REST はリソースごとにエンドポイントを分け、GraphQL は1つのエンドポイントで必要な項目だけを問い合わせます。"}],
+    "save": []
+  },
+  {
+    "name": "言語なしの差分",
+    "prompt": "変更点は？",
+    "turn": [{"text": "変更点:\n\n```\n-const a = 1\n+const a = 2\n```"}],
+    "skip": ["const a = 2"]
+  },
+  {
+    "name": "MultiEdit で書いた変更",
+    "prompt": "ログを詳しくして",
+    "turn": [
+      {"tool": "MultiEdit", "input": {"file_path": "/repo/log.go", "edits": [{"old_string": "Info", "new_string": "logger.Debug(\"request\", \"id\", id)"}]}},
+      {"text": "次のように変えました。\n\n```go\nlogger.Debug(\"request\", \"id\", id)\n```"}
+    ],
+    "skip": ["logger.Debug"]
+  },
+  {
+    "name": "ファイルは書いたが、反映のコマンドはユーザーが実行",
+    "prompt": "エイリアスを追加して",
+    "turn": [
+      {"tool": "Edit", "input": {"file_path": "/Users/me/.zshrc", "old_string": "", "new_string": "alias gs='git status'"}},
+      {"text": "`.zshrc` に追加しました。\n\n```bash\nalias gs='git status'\n```\n\n最後に、次のコマンドを実行して反映してください。\n\n```bash\nsource ~/.zshrc\n```"}
+    ],
+    "save": ["source ~/.zshrc"],
+    "description": "最後に、次のコマンドを実行して反映してください。",
+    "skip": ["alias gs="]
+  },
+  {
+    "name": "例と依頼が1つの回答に混ざる",
+    "prompt": "環境変数の読み方と、設定のしかたを教えて",
+    "turn": [{"text": "Python では例えば次のように読みます。\n\n```python\nos.environ[\"APP_ENV\"]\n```\n\n設定はターミナルで次を実行してください。\n\n```bash\nexport APP_ENV=prod\n```"}],
+    "save": ["export APP_ENV=prod"],
+    "skip": ["os.environ"]
+  },
+  {
+    "name": "前のターンのコードは拾わない",
+    "history": ["インストールは次のとおりです。\n\n```bash\nbrew install ripgrep\n```"],
+    "prompt": "ありがとう。使い方は？",
+    "turn": [{"text": "`rg パターン` で再帰的に検索できます。"}],
+    "save": [],
+    "skip": ["brew install ripgrep"]
+  },
+  {
+    "name": "ツール結果を挟んだ後の回答",
+    "prompt": "Docker のディスクを空けたい",
+    "turn": [
+      {"tool": "Bash", "input": {"command": "docker system df"}},
+      {"text": "使っていないイメージが 12GB あります。消してよければ、次を実行してください。\n\n```bash\ndocker image prune -a\n```"}
+    ],
+    "save": ["docker image prune -a"],
+    "skip": ["docker system df"],
+    "description": "消してよければ、次を実行してください。"
+  },
+  {
+    "name": "英語: メール文面",
+    "prompt": "Draft a reply to the client",
+    "turn": [{"text": "Here is a draft. Copy this into your email and adjust the date:\n\n```text\nHi Alex, thanks for the update. We will ship the fix by Friday.\n```"}],
+    "save": ["Hi Alex, thanks for the update."]
+  },
+  {
+    "name": "依頼のない YAML の説明",
+    "prompt": "この CI 設定は何をしてる？",
+    "turn": [{"text": "この部分で Node のバージョンを固定しています。\n\n```yaml\n- uses: actions/setup-node@v4\n  with:\n    node-version: 20\n```"}],
+    "skip": ["actions/setup-node@v4"]
+  }
+]

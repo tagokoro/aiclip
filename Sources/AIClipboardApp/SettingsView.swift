@@ -1,0 +1,202 @@
+import ClipCore
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct SettingsView: View {
+    @ObservedObject var settings: AppSettings
+    let store: Store
+    let integrations: Integrations
+
+    var body: some View {
+        TabView {
+            GeneralSettings(settings: settings).tabItem { Label("一般", systemImage: "gearshape") }
+            PrivacySettings(settings: settings).tabItem { Label("プライバシー", systemImage: "hand.raised") }
+            HistorySettings(settings: settings, store: store).tabItem { Label("履歴", systemImage: "clock") }
+            IntegrationSettings(integrations: integrations).tabItem { Label("連携", systemImage: "link") }
+        }
+        .padding(20)
+        .frame(width: 520, height: 380)
+    }
+}
+
+struct GeneralSettings: View {
+    @ObservedObject var settings: AppSettings
+
+    var body: some View {
+        Form {
+            LabeledContent("呼び出すキー") {
+                VStack(alignment: .leading, spacing: 6) {
+                    HotkeyRecorder(combo: $settings.hotkey).frame(width: 220, height: 60)
+                    HStack {
+                        Text("クリックしてから、使いたいキーの組み合わせを押してください。").font(.caption).foregroundStyle(.secondary)
+                    }
+                    Button("初期値（\(KeyCombo.default.label)）に戻す") {
+                        if HotkeyManager.shared.apply(.default) == nil { settings.hotkey = .default }
+                    }
+                    .disabled(settings.hotkey == .default)
+                }
+            }
+            Toggle("ログイン時に起動", isOn: Binding(get: { settings.launchAtLogin }, set: { settings.launchAtLogin = $0 }))
+            Toggle("手でコピーしたものも履歴に入れる", isOn: $settings.watchEnabled)
+            Text("オフにすると、AI が保存したものだけが履歴に入ります。").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+struct PrivacySettings: View {
+    @ObservedObject var settings: AppSettings
+    @State private var selection: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("次のアプリでコピーしたものは記録しません。").font(.callout)
+            List(settings.excludedApps, id: \.self, selection: $selection) { id in
+                HStack {
+                    if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
+                        Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 18, height: 18)
+                        Text(FileManager.default.displayName(atPath: url.path))
+                    } else {
+                        Image(systemName: "app.dashed").frame(width: 18)
+                        Text(id).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .frame(minHeight: 150)
+            HStack {
+                Button("アプリを追加…", action: addApp)
+                Button("外す") {
+                    settings.excludedApps.removeAll { $0 == selection }
+                    selection = nil
+                }
+                .disabled(selection == nil)
+            }
+            Text("パスワード管理アプリが「記録しない」と印を付けたコピーと、API キーやパスワードらしき内容は、ここにないアプリでも記録しません。")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    func addApp() {
+        let panel = NSOpenPanel()
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        panel.allowedContentTypes = [.application]
+        panel.allowsMultipleSelection = true
+        guard panel.runModal() == .OK else { return }
+        for url in panel.urls {
+            if let id = Bundle(url: url)?.bundleIdentifier, !settings.excludedApps.contains(id) {
+                settings.excludedApps.append(id)
+            }
+        }
+    }
+}
+
+struct HistorySettings: View {
+    @ObservedObject var settings: AppSettings
+    let store: Store
+    @State private var confirmDelete = false
+
+    var body: some View {
+        Form {
+            SwiftUI.Picker("保存する件数", selection: $settings.maxItems) {
+                ForEach([100, 300, 500, 1000, 3000], id: \.self) { Text("\($0) 件").tag($0) }
+            }
+            SwiftUI.Picker("保存する期間", selection: $settings.retentionDays) {
+                Text("無期限").tag(0)
+                ForEach([1, 7, 30, 90], id: \.self) { Text("\($0) 日").tag($0) }
+            }
+            Text("ピン留めした項目は、件数や期間を超えても消えません。").font(.caption).foregroundStyle(.secondary)
+            Button("履歴をすべて削除…", role: .destructive) { confirmDelete = true }
+        }
+        .onChange(of: settings.maxItems) { _ in applyLimits() }
+        .onChange(of: settings.retentionDays) { _ in applyLimits() }
+        .confirmationDialog("履歴をすべて削除しますか？", isPresented: $confirmDelete) {
+            Button("ピン留め以外を削除", role: .destructive) { try? store.deleteAll(includingPinned: false) }
+            Button("ピン留めも含めて削除", role: .destructive) { try? store.deleteAll(includingPinned: true) }
+        } message: {
+            Text("削除した履歴は元に戻せません。")
+        }
+    }
+
+    func applyLimits() {
+        store.maxItems = settings.maxItems
+        store.retentionDays = settings.retentionDays
+        try? store.prune()
+        Store.postChanged()
+    }
+}
+
+/// AI ツールとの接続。オンボーディングと設定画面の両方で使う。
+final class IntegrationModel: ObservableObject {
+    let integrations: Integrations
+    @Published var installed: [Integrations.Client: Bool] = [:]
+    @Published var errors: [Integrations.Client: String] = [:]
+    @Published var busy: Integrations.Client?
+
+    init(integrations: Integrations) {
+        self.integrations = integrations
+        refresh()
+    }
+
+    func refresh() {
+        for c in Integrations.Client.allCases { installed[c] = integrations.isInstalled(c) }
+    }
+
+    /// claude コマンドの実行などで待たされるので、裏で動かす。
+    func set(_ client: Integrations.Client, on: Bool, done: (() -> Void)? = nil) {
+        busy = client
+        errors[client] = nil
+        DispatchQueue.global(qos: .userInitiated).async { [integrations] in
+            var message: String?
+            do { try on ? integrations.install(client) : integrations.uninstall(client) } catch { message = "\(error)" }
+            DispatchQueue.main.async {
+                self.errors[client] = message
+                self.busy = nil
+                self.refresh()
+                done?()
+            }
+        }
+    }
+}
+
+struct IntegrationSettings: View {
+    @StateObject private var model: IntegrationModel
+
+    init(integrations: Integrations) {
+        _model = StateObject(wrappedValue: IntegrationModel(integrations: integrations))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("AI ツールと接続すると、AI が説明付きで履歴に保存できるようになります。").font(.callout)
+            ForEach(Integrations.Client.allCases) { client in
+                IntegrationRow(client: client, model: model)
+            }
+            Spacer()
+            Text("接続・解除の後は、そのツールを再起動してください。設定ファイルは書き換える前にバックアップを取ります。")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+struct IntegrationRow: View {
+    let client: Integrations.Client
+    @ObservedObject var model: IntegrationModel
+
+    var body: some View {
+        let on = model.installed[client] ?? false
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? .green : .secondary)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(client.displayName)
+                    Text(client.hasHook ? "MCP ＋ 保存し忘れを拾うフック" : "MCP").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if model.busy == client { ProgressView().controlSize(.small) }
+                Button(on ? "解除" : "接続") { model.set(client, on: !on) }.disabled(model.busy != nil)
+            }
+            if let error = model.errors[client] {
+                Text(error).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}

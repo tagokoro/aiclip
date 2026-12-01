@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Clipboard</title>
+<style>
+:root {
+  --bg: #f6f5f2; --panel: #ffffff; --line: #e3e1dc; --text: #1d1c1a; --muted: #6d6a64;
+  --accent: #2f6fdf; --accent-soft: #e6eefc; --code-bg: #f3f2ee; --ok: #1f8a4c;
+  --k-code: #2f6fdf; --k-command: #b45309; --k-text: #6b7280; --k-answer: #7c3aed;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161615; --panel: #1f1f1d; --line: #33322f; --text: #ecebe8; --muted: #9a978f;
+    --accent: #6d9cf0; --accent-soft: #23304a; --code-bg: #191918; --ok: #4cc283;
+    --k-code: #6d9cf0; --k-command: #f0a54a; --k-text: #a1a1aa; --k-answer: #b08cf5;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 14px/1.55 -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.app { display: grid; grid-template-columns: 380px 1fr; height: 100vh; }
+aside { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+.top { padding: 14px 14px 10px; border-bottom: 1px solid var(--line); }
+h1 { font-size: 15px; margin: 0 0 10px; letter-spacing: .02em; }
+input[type=search] { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+.chips { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: transparent; color: var(--muted); padding: 3px 10px; border-radius: 999px; font: inherit; font-size: 12px; cursor: pointer; }
+.chip[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+li { padding: 10px 14px; border-bottom: 1px solid var(--line); cursor: pointer; }
+li:hover { background: var(--bg); }
+li.sel { background: var(--accent-soft); }
+.row { display: flex; align-items: center; gap: 6px; }
+.title { font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desc { color: var(--muted); font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+.meta { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+.badge { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; color: var(--k, var(--muted)); border: 1px solid currentColor; white-space: nowrap; }
+.badge.code { --k: var(--k-code); } .badge.command { --k: var(--k-command); }
+.badge.text { --k: var(--k-text); } .badge.answer { --k: var(--k-answer); }
+main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.detail { padding: 22px 28px; overflow-y: auto; flex: 1; }
+.detail h2 { font-size: 19px; margin: 6px 0 10px; }
+.explain { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+.explain .label { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+.explain p { margin: 0; }
+.explain + .explain { margin-top: -6px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow: auto; margin: 0; font: 13px/1.6 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre; tab-size: 4; }
+pre.wrap { white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 14px; }
+.bar { display: flex; align-items: center; gap: 10px; padding: 12px 28px; border-top: 1px solid var(--line); background: var(--panel); }
+.bar .info { color: var(--muted); font-size: 12.5px; flex: 1; }
+button.act { border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 7px 14px; border-radius: 8px; font: inherit; cursor: pointer; }
+button.primary { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; }
+button.act:hover { filter: brightness(.96); }
+.empty { color: var(--muted); padding: 40px 28px; }
+.empty code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
+.toast { position: fixed; bottom: 70px; right: 28px; background: var(--ok); color: #fff; padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.toast.show { opacity: 1; }
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; }
+  aside { border-right: 0; border-bottom: 1px solid var(--line); }
+  .detail, .bar { padding-left: 16px; padding-right: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="top">
+      <h1>AI Clipboard</h1>
+      <input type="search" id="q" placeholder="題・説明・中身を検索  ( / )">
+      <div class="chips" id="chips">
+        <button class="chip" data-f="all" aria-pressed="true">すべて</button>
+        <button class="chip" data-f="code">コード</button>
+        <button class="chip" data-f="command">コマンド</button>
+        <button class="chip" data-f="text">文章</button>
+        <button class="chip" data-f="pinned">★ ピン</button>
+      </div>
+    </div>
+    <ul id="list"></ul>
+  </aside>
+  <main>
+    <div class="detail" id="detail"></div>
+    <div class="bar" id="bar" hidden>
+      <span class="info"><kbd>↑</kbd><kbd>↓</kbd> 移動 · <kbd>Enter</kbd> コピー · <kbd>P</kbd> ピン · <kbd>Del</kbd> 削除</span>
+      <button class="act" id="pin">★ ピン</button>
+      <button class="act" id="del">削除</button>
+      <button class="act primary" id="copy">コピー</button>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast">コピーしました</div>
+<script>
+const KIND_LABEL = { code: "コード", command: "コマンド", text: "文章", answer: "回答全文" };
+let items = [], view = [], selId = null, filter = "all", lastJson = "";
+const $ = (id) => document.getElementById(id);
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function ago(t) {
+  const s = Date.now() / 1000 - t;
+  if (s < 60) return "たった今";
+  if (s < 3600) return Math.floor(s / 60) + "分前";
+  if (s < 86400) return Math.floor(s / 3600) + "時間前";
+  return new Date(t * 1000).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+function badge(it) {
+  const kind = it.kind === "answer" ? "answer" : it.kind;
+  return el("span", "badge " + kind, it.language || KIND_LABEL[kind] || kind);
+}
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  view = items.filter((it) => {
+    if (filter === "pinned" && !it.pinned) return false;
+    if (filter === "text" && !(it.kind === "text" || it.kind === "answer")) return false;
+    if (["code", "command"].includes(filter) && it.kind !== filter) return false;
+    if (!q) return true;
+    return [it.title, it.description, it.content, it.prompt].join("\n").toLowerCase().includes(q);
+  });
+  view.sort((a, b) => (b.pinned - a.pinned) || (b.created_at - a.created_at));
+  if (!view.some((it) => it.id === selId)) selId = view[0]?.id ?? null;
+
+  const list = $("list");
+  list.replaceChildren(...view.map((it) => {
+    const li = el("li", it.id === selId ? "sel" : "");
+    li.dataset.id = it.id;
+    const row = el("div", "row");
+    row.append(el("span", "title", (it.pinned ? "★ " : "") + it.title), badge(it));
+    li.append(row);
+    if (it.description) li.append(el("div", "desc", it.description));
+    const lines = it.content.split("\n").length;
+    li.append(el("div", "meta", `${ago(it.created_at)} · ${lines}行${it.source === "mcp" ? " · AI が説明" : ""}`));
+    li.onclick = () => select(it.id);
+    return li;
+  }));
+  renderDetail();
+}
+
+function renderDetail() {
+  const it = items.find((x) => x.id === selId);
+  const d = $("detail");
+  $("bar").hidden = !it;
+  if (!it) {
+    d.replaceChildren();
+    const e = el("div", "empty");
+    e.innerHTML = items.length
+      ? "該当する項目がありません。"
+      : "まだ何も保存されていません。<br>Claude Code でコードを含む回答をもらうと、ここに説明付きで溜まっていきます。";
+    d.append(e);
+    return;
+  }
+  const head = el("div", "row");
+  head.append(badge(it), el("span", "meta", `${ago(it.created_at)} · ${it.content.split("\n").length}行 · ${it.content.length}文字`));
+  const parts = [head, el("h2", "", it.title)];
+  if (it.description) {
+    const box = el("div", "explain");
+    box.append(el("div", "label", "これは何？"), el("p", "", it.description));
+    parts.push(box);
+  }
+  if (it.prompt) {
+    const box = el("div", "explain");
+    box.append(el("div", "label", "このときの質問"), el("p", "", it.prompt));
+    parts.push(box);
+  }
+  parts.push(el("pre", it.kind === "text" || it.kind === "answer" ? "wrap" : "", it.content));
+  d.replaceChildren(...parts);
+  $("pin").textContent = it.pinned ? "★ ピン解除" : "★ ピン";
+}
+
+function select(id) {
+  selId = id;
+  document.querySelectorAll("#list li").forEach((li) => li.classList.toggle("sel", li.dataset.id === id));
+  document.querySelector("#list li.sel")?.scrollIntoView({ block: "nearest" });
+  renderDetail();
+}
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove("show"), 1400);
+}
+
+async function act(action) {
+  const it = items.find((x) => x.id === selId);
+  if (!it) return;
+  if (action === "delete" && !confirm(`「${it.title}」を削除しますか？`)) return;
+  const res = await fetch(`/api/${action}/${encodeURIComponent(it.id)}`, { method: "POST" }).then((r) => r.json()).catch(() => ({}));
+  if (action === "copy") {
+    if (!res.copied) {
+      try { await navigator.clipboard.writeText(it.content); } catch { return toast("コピーに失敗しました"); }
+    }
+    return toast("コピーしました: " + it.title);
+  }
+  await refresh(true);
+}
+
+async function refresh(force) {
+  try {
+    const json = await fetch("/api/items").then((r) => r.text());
+    if (!force && json === lastJson) return;
+    lastJson = json;
+    items = JSON.parse(json);
+    render();
+  } catch {}
+}
+
+$("q").oninput = render;
+$("chips").onclick = (e) => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b));
+  render();
+};
+$("copy").onclick = () => act("copy");
+$("pin").onclick = () => act("pin");
+$("del").onclick = () => act("delete");
+
+document.addEventListener("keydown", (e) => {
+  if (e.target === $("q")) {
+    if (e.key === "Escape") { $("q").blur(); }
+    else if (e.key === "Enter" || e.key === "ArrowDown") { e.preventDefault(); $("q").blur(); }
+    return;
+  }
+  const i = view.findIndex((it) => it.id === selId);
+  if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); if (view[i + 1]) select(view[i + 1].id); }
+  else if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); if (view[i - 1]) select(view[i - 1].id); }
+  else if (e.key === "Enter" || (e.key === "c" && !e.metaKey)) { e.preventDefault(); act("copy"); }
+  else if (e.key === "p") act("pin");
+  else if (e.key === "Delete" || e.key === "Backspace") act("delete");
+  else if (e.key === "/") { e.preventDefault(); $("q").focus(); }
+});
+
+refresh(true);
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>
