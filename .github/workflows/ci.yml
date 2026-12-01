@@ -1,0 +1,16 @@
+# PR と main への push ごとに、ビルドとテストを回す
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: swift test
+      - name: Bundle (ad-hoc signed)
+        run: scripts/bundle.sh
