@@ -2,6 +2,7 @@ import AppKit
 import ClipCore
 import Combine
 import notify
+import Sparkle
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -16,13 +17,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var windows: [String: NSWindow] = [:]
     var subscriptions: Set<AnyCancellable> = []
     var notifyToken: Int32 = 0
+    /// 自動更新。Info.plist に SUFeedURL がある時 (bundle.sh で組み立てたアプリ) だけ動かす
+    let updater = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
+    var canUpdate: Bool { Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         do {
             store = try Store()
         } catch {
             let alert = NSAlert()
-            alert.messageText = "履歴を開けませんでした"
+            alert.messageText = String(localized: "履歴を開けませんでした")
             alert.informativeText = "\(error)"
             alert.runModal()
             NSApp.terminate(nil)
@@ -30,16 +34,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         settings.migrateLegacy(into: store)
         integrations = Integrations(aiclipPath: AppDelegate.aiclipPath)
-        picker = Picker(store: store)
+        picker = Picker(store: store, settings: settings)
+        picker.onSettings = { [weak self] in self?.openSettings() }
         history = HistoryModel(store: store)
         watcher = ClipboardWatcher(store: store, settings: settings)
 
+        if canUpdate { updater.startUpdater() }
         setUpMenu()
         HotkeyManager.shared.action = { [weak self] in self?.picker.toggle() }
         if !HotkeyManager.shared.register(settings.hotkey) {
             HotkeyManager.shared.register(.default)
         }
-        settings.$hotkey.sink { [weak self] combo in self?.hotkeyMenuItem?.title = "履歴を開く（\(combo.label)）" }
+        settings.$hotkey.sink { [weak self] combo in self?.hotkeyMenuItem?.title = String(localized: "履歴を開く（\(combo.label)）") }
+            .store(in: &subscriptions)
+        settings.$appearance.sink { NSApp.appearance = $0.nsAppearance }
             .store(in: &subscriptions)
         settings.$watchEnabled.sink { [weak self] on in on ? self?.watcher.start() : self?.watcher.stop() }
             .store(in: &subscriptions)
@@ -70,14 +78,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "AI Clipboard")
         let menu = NSMenu()
-        hotkeyMenuItem = menu.addItem(withTitle: "履歴を開く", action: #selector(openPicker), keyEquivalent: "")
-        menu.addItem(withTitle: "履歴ウィンドウ…", action: #selector(openHistory), keyEquivalent: "")
+        hotkeyMenuItem = menu.addItem(withTitle: String(localized: "履歴を開く"), action: #selector(openPicker), keyEquivalent: "")
+        menu.addItem(withTitle: String(localized: "履歴ウィンドウ…"), action: #selector(openHistory), keyEquivalent: "")
         menu.addItem(.separator())
-        menu.addItem(withTitle: "設定…", action: #selector(openSettings), keyEquivalent: ",")
-        menu.addItem(withTitle: "はじめの設定をやり直す…", action: #selector(openOnboarding), keyEquivalent: "")
+        let settingsItem = menu.addItem(withTitle: String(localized: "設定…"), action: #selector(openSettings), keyEquivalent: ",")
+        menu.addItem(withTitle: String(localized: "はじめの設定をやり直す…"), action: #selector(openOnboarding), keyEquivalent: "")
         menu.addItem(.separator())
-        menu.addItem(withTitle: "AI Clipboard を終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: String(localized: "AI Clipboard を終了"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         for item in menu.items where item.action != #selector(NSApplication.terminate(_:)) { item.target = self }
+        if canUpdate {
+            let check = NSMenuItem(title: String(localized: "アップデートを確認…"),
+                                   action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "")
+            check.target = updater
+            menu.insertItem(check, at: menu.index(of: settingsItem) + 1)
+        }
         statusItem.menu = menu
     }
 
@@ -88,16 +102,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func openHistory() {
         history.reload()
-        showWindow("history", title: "AI Clipboard の履歴", content: HistoryView(model: history), resizable: true)
+        showWindow("history", title: String(localized: "AI Clipboard の履歴"), content: HistoryView(model: history), resizable: true)
     }
 
     @objc func openSettings() {
-        showWindow("settings", title: "AI Clipboard の設定",
-                   content: SettingsView(settings: settings, store: store, integrations: integrations))
+        showWindow("settings", title: String(localized: "AI Clipboard の設定"),
+                   content: SettingsView(settings: settings, store: store, integrations: integrations,
+                                         updater: canUpdate ? updater.updater : nil))
     }
 
     @objc func openOnboarding() {
-        showWindow("onboarding", title: "AI Clipboard へようこそ",
+        showWindow("onboarding", title: String(localized: "AI Clipboard へようこそ"),
                    content: OnboardingView(settings: settings, integrations: integrations) { [weak self] in
                        self?.windows["onboarding"]?.close()
                    })

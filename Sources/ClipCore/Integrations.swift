@@ -16,7 +16,7 @@ public struct Integrations {
             }
         }
 
-        /// MCP に加えて、保存し忘れを拾う Stop フックも入るか
+        /// MCP に加えて、フック (セッションの最初に基準を渡す SessionStart、保存し忘れを拾う Stop) も入るか
         public var hasHook: Bool { self == .claudeCode }
     }
 
@@ -28,9 +28,9 @@ public struct Integrations {
         public var description: String {
             switch self {
             case .unparseable(let path):
-                return "\(path) を JSON として読めませんでした（コメントが含まれている可能性があります）。手で追加してください。"
-            case .commandFailed(let output): return "claude コマンドが失敗しました: \(output)"
-            case .claudeNotFound: return "claude コマンドが見つかりません。Claude Code をインストールしてから試してください。"
+                return String(localized: "\(path) を JSON として読めませんでした（コメントが含まれている可能性があります）。手で追加してください。")
+            case .commandFailed(let output): return String(localized: "claude コマンドが失敗しました: \(output)")
+            case .claudeNotFound: return String(localized: "claude コマンドが見つかりません。Claude Code をインストールしてから試してください。")
             }
         }
     }
@@ -61,7 +61,11 @@ public struct Integrations {
     var claudeCodeSettings: URL { home.appendingPathComponent(".claude/settings.json") }
     var claudeCodeState: URL { home.appendingPathComponent(".claude.json") }
 
-    var hookCommand: String { "\(shellQuote(aiclipPath)) hook claude-code" }
+    /// Claude Code に登録するフック。イベント名とコマンド
+    var hookCommands: [(event: String, command: String)] {
+        [("SessionStart", "\(shellQuote(aiclipPath)) hook session-start"),
+         ("Stop", "\(shellQuote(aiclipPath)) hook claude-code")]
+    }
 
     // MARK: - 状態
 
@@ -101,9 +105,11 @@ public struct Integrations {
             guard code == 0 else { throw Failure.commandFailed(out) }
             try editJSON(claudeCodeSettings) { settings in
                 var hooks = settings["hooks"] as? [String: Any] ?? [:]
-                var stop = removingOurHooks(hooks["Stop"] as? [[String: Any]] ?? [])
-                stop.append(["hooks": [["type": "command", "command": hookCommand]]])
-                hooks["Stop"] = stop
+                for (event, command) in hookCommands {
+                    var groups = removingOurHooks(hooks[event] as? [[String: Any]] ?? [])
+                    groups.append(["hooks": [["type": "command", "command": command]]])
+                    hooks[event] = groups
+                }
                 settings["hooks"] = hooks
             }
         case .claudeDesktop, .cursor:
@@ -130,8 +136,10 @@ public struct Integrations {
             guard FileManager.default.fileExists(atPath: claudeCodeSettings.path) else { return }
             try editJSON(claudeCodeSettings) { settings in
                 guard var hooks = settings["hooks"] as? [String: Any] else { return }
-                let stop = removingOurHooks(hooks["Stop"] as? [[String: Any]] ?? [])
-                hooks["Stop"] = stop.isEmpty ? nil : stop
+                for (event, _) in hookCommands {
+                    let groups = removingOurHooks(hooks[event] as? [[String: Any]] ?? [])
+                    hooks[event] = groups.isEmpty ? nil : groups
+                }
                 settings["hooks"] = hooks.isEmpty ? nil : hooks
             }
         case .claudeDesktop, .cursor, .vscode:
@@ -146,12 +154,13 @@ public struct Integrations {
         }
     }
 
-    /// Stop フックの一覧から、aiclip のフックだけを取り除く。他のフックはそのまま残す。
-    func removingOurHooks(_ stop: [[String: Any]]) -> [[String: Any]] {
-        stop.compactMap { group in
+    /// フックの一覧から、aiclip のフックだけを取り除く。他のフックはそのまま残す。
+    func removingOurHooks(_ groups: [[String: Any]]) -> [[String: Any]] {
+        groups.compactMap { group in
             var group = group
             let hooks = (group["hooks"] as? [[String: Any]] ?? []).filter {
-                !(($0["command"] as? String ?? "").contains("aiclip") && ($0["command"] as? String ?? "").contains("hook claude-code"))
+                let command = $0["command"] as? String ?? ""
+                return !(command.contains("aiclip") && command.contains(" hook "))
             }
             if hooks.isEmpty { return nil }
             group["hooks"] = hooks

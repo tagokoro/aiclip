@@ -1,4 +1,5 @@
 import ClipCore
+import Sparkle
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -6,16 +7,88 @@ struct SettingsView: View {
     @ObservedObject var settings: AppSettings
     let store: Store
     let integrations: Integrations
+    /// 開発中 (swift run) は Info.plist に更新の情報がないので nil
+    let updater: SPUUpdater?
 
     var body: some View {
         TabView {
             GeneralSettings(settings: settings).tabItem { Label("一般", systemImage: "gearshape") }
+            DisplaySettings(settings: settings).tabItem { Label("表示", systemImage: "rectangle.grid.1x2") }
             PrivacySettings(settings: settings).tabItem { Label("プライバシー", systemImage: "hand.raised") }
             HistorySettings(settings: settings, store: store).tabItem { Label("履歴", systemImage: "clock") }
             IntegrationSettings(integrations: integrations).tabItem { Label("連携", systemImage: "link") }
+            UpdateSettings(updater: updater).tabItem { Label("アップデート", systemImage: "arrow.triangle.2.circlepath") }
         }
         .padding(20)
-        .frame(width: 520, height: 380)
+        .frame(width: 560, height: 400)
+    }
+}
+
+struct DisplaySettings: View {
+    @ObservedObject var settings: AppSettings
+
+    var body: some View {
+        Form {
+            SwiftUI.Picker("ポップアップに出す件数", selection: $settings.pickerLimit) {
+                ForEach([20, 50, 100, 200, 500], id: \.self) { Text("\($0) 件").tag($0) }
+            }
+            Text("新しい順にこの件数まで出します。検索すると、出していない項目も探せます。").font(.caption).foregroundStyle(.secondary)
+            SwiftUI.Picker("一覧に出す情報", selection: $settings.listInfo) {
+                Text("説明だけ").tag(ListInfo.summary)
+                Text("説明と種類").tag(ListInfo.kind)
+                Text("説明と、種類・時刻・貼り付け先").tag(ListInfo.details)
+            }
+            SwiftUI.Picker("行の詰め具合", selection: $settings.density) {
+                Text("標準").tag(RowDensity.standard)
+                Text("コンパクト").tag(RowDensity.compact)
+            }
+            .pickerStyle(.segmented)
+            SwiftUI.Picker("明るさ", selection: $settings.appearance) {
+                Text("システムに合わせる").tag(Appearance.system)
+                Text("ライト").tag(Appearance.light)
+                Text("ダーク").tag(Appearance.dark)
+            }
+            .pickerStyle(.segmented)
+            SwiftUI.Picker("出す位置", selection: $settings.pickerPosition) {
+                Text("文字入力位置のそば").tag(PickerPosition.caret)
+                Text("マウスのそば").tag(PickerPosition.mouse)
+                Text("画面の中央").tag(PickerPosition.center)
+            }
+            Text("文字入力位置がわからないアプリでは、マウスのそばに出します。").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+struct UpdateSettings: View {
+    let updater: SPUUpdater?
+    @State private var autoCheck = false
+    @State private var autoDownload = false
+
+    var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-"
+    }
+
+    var body: some View {
+        Form {
+            LabeledContent("今のバージョン", value: version)
+            if let updater {
+                Toggle("自動でアップデートを確認", isOn: $autoCheck)
+                    .onChange(of: autoCheck) { updater.automaticallyChecksForUpdates = $0 }
+                Toggle("見つかったら自動でダウンロードしてインストール", isOn: $autoDownload)
+                    .onChange(of: autoDownload) { updater.automaticallyDownloadsUpdates = $0 }
+                    .disabled(!autoCheck)
+                LabeledContent("最後に確認した日時") {
+                    Text(updater.lastUpdateCheckDate.map(addedAtFull) ?? String(localized: "まだ確認していません"))
+                }
+                Button("今すぐ確認") { updater.checkForUpdates() }
+            } else {
+                Text("開発中のビルドなので、アップデートは確認しません。").foregroundStyle(.secondary)
+            }
+        }
+        .onAppear {
+            autoCheck = updater?.automaticallyChecksForUpdates ?? false
+            autoDownload = updater?.automaticallyDownloadsUpdates ?? false
+        }
     }
 }
 

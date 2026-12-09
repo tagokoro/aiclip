@@ -138,9 +138,9 @@ final class HotkeyManager {
 
     /// 設定画面から呼ぶ。登録できたら nil、できなければ理由を返す。
     func apply(_ combo: KeyCombo) -> String? {
-        if !combo.hasRequiredModifier { return "⌘・⌥・⌃ のどれかと組み合わせてください" }
-        if KeyCombo.reserved.contains(combo) { return "\(combo.label) はよく使われるショートカットなので使えません" }
-        if !register(combo) { return "\(combo.label) は他のアプリが使っているため登録できません" }
+        if !combo.hasRequiredModifier { return String(localized: "⌘・⌥・⌃ のどれかと組み合わせてください") }
+        if KeyCombo.reserved.contains(combo) { return String(localized: "\(combo.label) はよく使われるショートカットなので使えません") }
+        if !register(combo) { return String(localized: "\(combo.label) は他のアプリが使っているため登録できません") }
         return nil
     }
 }

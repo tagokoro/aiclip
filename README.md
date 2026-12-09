@@ -1,45 +1,69 @@
 # AI Clipboard
 
-AI の回答から「あなたが手で持ち出すもの」（自分で実行するコマンド、他のアプリに貼る設定、送る文面）を、**一文の説明付き**で履歴に溜めておき、貼り付けたい場所で ⌥V を押して選んで貼れる macOS アプリです。
+English | [日本語](README.ja.md)
 
-- AI（Claude Code / Claude Desktop / Cursor / VS Code）が MCP で、説明・貼り付け先・危険度を付けて保存します
-- 手で ⌘C したものも、コピー元のアプリ名付きで履歴に入ります（パスワード管理アプリと秘密情報は除外）
-- ⌥V で文字入力位置のそばに一覧が出て、選んだ行だけ中身が広がります。Enter で元のアプリに貼り付けます
+A macOS app that keeps the things you need to take out of an AI conversation — commands to run yourself, settings to paste into another app, messages to send — in a history with **a one-sentence description** each. Press ⌥V where you want to paste, pick one, and it's pasted.
 
-データは手元の `~/Library/Application Support/AI Clipboard/history.sqlite` にだけ保存し、外部には送りません。
+- AI tools (Claude Code, Claude Desktop, Cursor, VS Code) save items over MCP with a description, a destination, and a risk level
+- Things you copy yourself with ⌘C are recorded too, with the name of the app (password managers and secrets are excluded)
+- ⌥V shows the list next to the text cursor; only the selected row expands to show its content. Enter pastes it into the app you were using
 
-## 組み立てと起動（開発中）
+## Install
 
-```bash
-./scripts/bundle.sh            # build/AI Clipboard.app を作る
-./scripts/bundle.sh --install  # ~/Applications に置く
-open ~/Applications/"AI Clipboard.app"
-```
+Requires macOS 13 or later (Apple silicon and Intel).
 
-初回はオンボーディングが開き、アクセシビリティの許可、呼び出すキー、AI ツールとの接続を順に設定します。あとからメニューバーのアイコン →「設定…」で変えられます。
+1. Download `AI-Clipboard-<version>.dmg` from [Releases](https://github.com/tagokoro/ai-clipboard/releases/latest).
+2. Open the DMG and drag AI Clipboard to the Applications folder.
+3. The first time you open it, macOS says it can't verify the developer, because the app isn't notarized by Apple. Open it in one of these ways:
+   - **macOS 15 or later**: try to open it once, then click "Open Anyway" near the bottom of System Settings → Privacy & Security.
+   - **macOS 13 or 14**: Control-click the app in Finder and choose "Open".
+   - **From Terminal**: `xattr -dr com.apple.quarantine "/Applications/AI Clipboard.app"`
 
-## コマンドラインの aiclip
+On first launch, a setup window walks you through allowing Accessibility, choosing a shortcut, and connecting your AI tools. You can change these later from the menu bar icon → "Settings…".
 
-アプリに同梱されています（`AI Clipboard.app/Contents/MacOS/aiclip`）。
+### Updates
 
-| コマンド | 内容 |
+The app checks for new versions automatically ([Sparkle](https://sparkle-project.org)); you can also choose "Check for Updates…" from the menu bar icon. Updates are signed with an EdDSA key, and the app is always signed with the same certificate, so the Accessibility permission stays in place after updating.
+
+## Privacy
+
+- Your history is stored only on your Mac, in `~/Library/Application Support/AI Clipboard/history.sqlite`.
+- No usage data is sent anywhere. The only network access is fetching appcast.xml from GitHub to check for updates.
+- Copies that password managers mark as private, and anything that looks like an API key or password, are never recorded.
+
+## The aiclip command
+
+It's bundled with the app (`AI Clipboard.app/Contents/MacOS/aiclip`). Its output is in Japanese for now.
+
+| Command | What it does |
 |---|---|
-| `aiclip install <claude-code\|claude-desktop\|cursor\|vscode\|all>` | AI ツールに登録する。設定ファイルは書き換える前にバックアップを取る |
-| `aiclip uninstall <…>` | 登録を解除する |
-| `aiclip status` | 登録状況 |
-| `aiclip list [検索語]` / `show N` / `copy N` | 履歴を見る・コピーする |
-| `aiclip guidelines` | AI に渡している「いつ保存するか」の基準 |
-| `aiclip mcp` / `aiclip hook claude-code` | AI ツールから呼ばれる（直接使うことはない） |
+| `aiclip install <claude-code\|claude-desktop\|cursor\|vscode\|all>` | Connect an AI tool. Config files are backed up before they're changed |
+| `aiclip uninstall <…>` | Disconnect |
+| `aiclip status` | Show which tools are connected |
+| `aiclip list [query]` / `show N` / `copy N` | Browse and copy history |
+| `aiclip guidelines` | The rules given to AI for when to save |
+| `aiclip mcp` / `aiclip hook claude-code` | Called by AI tools (not for direct use) |
 
-## AI がいつ保存するか
+## When AI saves something
 
-「会話の外へ、あなたが手で持ち出して使うもの」だけを保存します。AI が自分でファイルに書いたコードや実行済みのコマンド、例示、ログ、秘密情報は保存しません。全文は `aiclip guidelines` で見られます（`Sources/ClipCore/Guidelines.swift`）。
+Only things you'll carry out of the conversation by hand. Code the AI already wrote to a file, commands it already ran, examples, logs, and secrets are not saved. See `aiclip guidelines` for the full rules (`Sources/ClipCore/Guidelines.swift`).
 
-## 開発
+## Development
 
 ```bash
-swift build
-swift test   # ストア、MCP、フックの判定 (Tests/ClipCoreTests/Scenarios/hook.json)、連携設定
+swift test                     # store, MCP, hook rules (Tests/ClipCoreTests/Scenarios/hook.json), integrations
+./scripts/bundle.sh            # build build/AI Clipboard.app
+./scripts/bundle.sh --install  # put it in ~/Applications
 ```
 
-`legacy/` は最初の試作（Python 版）です。
+After adding or changing on-screen text, run `scripts/sync-strings.sh` to collect it into `Resources/Localizable.xcstrings` and fill in the English translations. The source language is Japanese.
+
+## Releasing (maintainers)
+
+1. Once, run `scripts/make-signing-keys.sh` to create the self-signed certificate used to sign the app and the Sparkle key (`~/.ai-clipboard-signing`). Back them up elsewhere: losing them means users have to re-allow Accessibility, and automatic updates stop reaching them.
+2. Add `SIGN_P12_BASE64`, `SIGN_P12_PASSWORD`, and `SPARKLE_ED_KEY` to the repository's GitHub Secrets (see `.github/workflows/release.yml`).
+3. Push a tag like `v0.2.0`. CI attaches a signed DMG and appcast.xml to a GitHub Release. Locally, `VERSION=0.2.0 scripts/release.sh` builds the same files in `build/release/`.
+
+## License
+
+MIT

@@ -1,7 +1,8 @@
 import Foundation
 
 /// Claude Code の Stop フック用。AI が save_to_clipboard を呼び忘れた時の補助として、
-/// 回答のコードブロックのうち「ユーザーが手で持ち出すもの」だけを Guidelines と同じ基準で拾う。
+/// 回答のうち「ユーザーが手で持ち出すもの」だけを Guidelines と同じ基準で拾う (docs/saving-rules.md)。
+/// コードブロックと、依頼文の中のインラインコード (「別のターミナルで `aws configure` を実行してください」) を見る。
 /// 迷ったら保存しない (precision 優先)。
 public enum HookExtractor {
     /// 最後のユーザー入力から後の、1ターン分の内容。
@@ -93,7 +94,9 @@ public enum HookExtractor {
         pattern: #"^(`{3,}|~{3,})[ \t]*([\w+#.-]*)[^\n]*\n(.*?)^\1[ \t]*$"#, options: [.anchorsMatchLines, .dotMatchesLineSeparators])
 
     /// 「貼る・実行する・追加する」などユーザーへの依頼を示す語
-    static let handOffCue = #"(貼り付け|貼って|貼る|送る|ペースト|追加して|追記して|書き足して|実行して|実行してください|入力して|設定して|登録して|コピーして|送って|送信して|投稿して|使ってください|paste|run (this|the following|it)|add (this|the following|it)|put (this|it|the following)|insert|copy (this|the following)|execute|enter (this|the following)|send (this|the following))"#
+    static let handOffCue = #"(貼り付け|貼って|貼る|送る|ペースト|追加して|追記して|書き足して|実行して|実行してください|入力して|設定して|登録して|コピーして|送って|送信して|投稿して|使ってください|開いてください|別のターミナル|ご自身の|ご自分の|paste|run (this|the following|it)|add (this|the following|it)|put (this|it|the following)|insert|copy (this|the following)|execute|enter (this|the following)|send (this|the following)|in (another|a separate|your) terminal|yourself)"#
+    /// AI 自身が実行・確認すると言っている文の語。依頼の語があっても、インラインコードは拾わない
+    static let selfActionCue = #"(こちらで|こちらから|私が|私の方で|確かめます|確認します|実行します|実行しました|試します|しておきます|I'll|I will|I've|I have|let me|we'll)"#
     /// 例示・引用・出力を示す語
     static let illustrativeCue = #"(例えば|たとえば|例[:：]|のような|現在の|今の|既存の|元の|変更前|修正前|エラー|ログ|出力|結果|for example|e\.g\.|such as|currently|existing|original|before|output|error|log)"#
     static let neverLanguages: Set<String> = ["diff", "patch", "log", "output", "stacktrace", "traceback"]
@@ -101,6 +104,9 @@ public enum HookExtractor {
 
     public static func candidates(in turn: Turn) -> [Candidate] {
         var out: [Candidate] = []
+        func append(_ c: Candidate) {
+            if !out.contains(where: { $0.content == c.content }) { out.append(c) }
+        }
         for text in turn.texts {
             let ns = text as NSString
             var cursor = 0
@@ -113,11 +119,56 @@ public enum HookExtractor {
                 cursor = m.range.location + m.range.length
                 guard decide(body: body, language: language, before: before, turn: turn) == .save else { continue }
                 let description = describe(before)
-                out.append(Candidate(content: body, language: language, title: title(description: description, body: body),
-                                     description: description, destination: destination(language: language, before: before)))
+                append(Candidate(content: body, language: language, title: title(description: description, body: body),
+                                 description: description, destination: destination(language: language, before: before)))
+            }
+            for c in inlineCandidates(in: text, turn: turn) { append(c) }
+        }
+        return out
+    }
+
+    // MARK: - 依頼文の中のインラインコード
+
+    static let inlineCode = try! NSRegularExpression(pattern: #"`([^`\n]+)`"#)
+    /// 一文。インラインコードの中の「.」や「。」では切らない
+    static let sentencePattern = try! NSRegularExpression(
+        pattern: #"(?:`[^`\n]*`|[^。！？!?`.\n]|\.(?!\s|$))+(?:[。！？!?]+|\.(?=\s|$)|$)"#, options: [.anchorsMatchLines])
+
+    /// コードブロックの外の文のうち、ユーザーへの依頼文に入っているインラインコードを拾う。
+    static func inlineCandidates(in text: String, turn: Turn) -> [Candidate] {
+        let prose = fence.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "\n")
+        var out: [Candidate] = []
+        for sentence in matches(sentencePattern, in: prose) {
+            guard Text.matches(sentence, handOffCue, [.caseInsensitive]),
+                  !Text.matches(sentence, selfActionCue, [.caseInsensitive]) else { continue }
+            for span in matches(inlineCode, in: sentence, group: 1) {
+                let content = Text.replacing(span, #"^[!$]\s+"#, with: "").trimmingCharacters(in: .whitespaces)
+                guard let language = inlineLanguage(content),
+                      !Detect.looksSecret(content), !alreadyWritten(content, turn), !alreadyExecuted(content, turn) else { continue }
+                // 「`! kill 123`」の「!」は文の終わりと見分けられないので、説明からも外す
+                let description = Text.truncate(Text.plain(Text.replacing(sentence, #"`[!$]\s+"#, with: "`")), Text.descriptionLimit)
+                let destination: ClipItem.Destination = Detect.isURL(content) ? .browser : self.destination(language: language, before: sentence)
+                out.append(Candidate(content: content, language: language, title: title(description: description, body: content),
+                                     description: description, destination: destination))
             }
         }
         return out
+    }
+
+    /// そのまま使えるインラインコードなら言語 (コマンドは bash、URL や KEY=VALUE は空) を返す。
+    /// パス・ファイル名・識別子・キー操作だけのもの (`src/app.ts`、`<Leader>jR`) は nil。
+    static func inlineLanguage(_ s: String) -> String? {
+        if s.count < 3 { return nil }
+        if Detect.isURL(s) || Text.matches(s, #"^[A-Z][A-Z0-9_]*=\S+$"#, []) { return "" }
+        // 空白で区切った語が2つ以上あり、最初の語がコマンド名らしいもの (`aws configure`、`:checkhealth snacks`)
+        guard s.contains(" "), Text.matches(s, #"^:?[a-z][\w.-]*\s"#, []) else { return nil }
+        return "bash"
+    }
+
+    static func matches(_ re: NSRegularExpression, in text: String, group: Int = 0) -> [String] {
+        re.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap {
+            Range($0.range(at: group), in: text).map { String(text[$0]).trimmingCharacters(in: .whitespaces) }
+        }.filter { !$0.isEmpty }
     }
 
     public static func decide(body: String, language: String, before: String, turn: Turn) -> Decision {

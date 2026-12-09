@@ -57,7 +57,7 @@ public enum Text {
 
     public static func firstLine(_ text: String, limit: Int = 60) -> String {
         let line = text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.first { !$0.isEmpty } ?? ""
-        if line.isEmpty { return "(空)" }
+        if line.isEmpty { return String(localized: "(空)") }
         return truncate(line, limit)
     }
 

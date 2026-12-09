@@ -84,6 +84,9 @@ final class IntegrationsTests: XCTestCase {
         var stop = try XCTUnwrap((settings["hooks"] as? [String: Any])?["Stop"] as? [[String: Any]])
         let commandsInHooks = stop.flatMap { ($0["hooks"] as? [[String: Any]] ?? []).compactMap { $0["command"] as? String } }
         XCTAssertEqual(commandsInHooks, ["say done", "'/Applications/AI Clipboard.app/Contents/MacOS/aiclip' hook claude-code"])
+        let sessionStart = try XCTUnwrap((settings["hooks"] as? [String: Any])?["SessionStart"] as? [[String: Any]])
+        XCTAssertEqual(sessionStart.flatMap { ($0["hooks"] as? [[String: Any]] ?? []).compactMap { $0["command"] as? String } },
+                       ["'/Applications/AI Clipboard.app/Contents/MacOS/aiclip' hook session-start"])
 
         try integ.install(.claudeCode) // 2回登録しても重複しない
         stop = try XCTUnwrap((try json(".claude/settings.json")["hooks"] as? [String: Any])?["Stop"] as? [[String: Any]])
@@ -93,6 +96,7 @@ final class IntegrationsTests: XCTestCase {
         settings = try json(".claude/settings.json")
         stop = try XCTUnwrap((settings["hooks"] as? [String: Any])?["Stop"] as? [[String: Any]])
         XCTAssertEqual(stop.count, 1)
+        XCTAssertNil((settings["hooks"] as? [String: Any])?["SessionStart"]) // 自分のものだけだったので項目ごと消える
         XCTAssertEqual(commands.last, ["/fake/claude", "mcp", "remove", "--scope", "user", "ai-clipboard"])
     }
 

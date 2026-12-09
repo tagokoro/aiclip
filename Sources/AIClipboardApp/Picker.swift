@@ -5,7 +5,38 @@ import ClipCore
 // ↑↓ でもマウスを乗せても選べる。Enter かクリックで貼り付ける。
 
 final class PickerPanel: NSPanel {
+    var onSettings: (() -> Void)?
     override var canBecomeKey: Bool { true }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command, event.charactersIgnoringModifiers == "," {
+            onSettings?()
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+}
+
+/// 設定から決まる、行の大きさと出す情報。
+struct PickerStyle {
+    var density = RowDensity.standard
+    var listInfo = ListInfo.kind
+
+    init() {}
+    init(_ settings: AppSettings) {
+        density = settings.density
+        listInfo = settings.listInfo
+    }
+
+    var compact: Bool { density == .compact }
+    /// 説明の1行の高さ
+    var lineHeight: CGFloat { compact ? 24 : 30 }
+    /// 閉じた行の高さ。details の時は説明の下に情報の行が入る
+    var collapsedHeight: CGFloat { lineHeight + (listInfo == .details ? 14 : 0) }
+    var summarySize: CGFloat { compact ? 12 : 13 }
+    var maxPreviewLines: Int { compact ? 8 : 12 }
+    /// 広げた中身の上に情報の行を出すか (details の時は閉じた行に出ているので出さない)
+    var metaInBox: Bool { listInfo != .details }
 }
 
 /// マウスを乗せた行を選ぶテーブル。
@@ -34,20 +65,25 @@ final class HoverTableView: NSTableView {
 
 final class Picker: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSSearchFieldDelegate, NSWindowDelegate {
     static let size = NSSize(width: 560, height: 440)
-    static let collapsedHeight: CGFloat = 30
 
     let store: Store
+    let settings: AppSettings
+    var style = PickerStyle()
+    /// 設定画面を開く (歯車のボタンと ⌘,)
+    var onSettings: (() -> Void)?
     let panel: PickerPanel
     let search = NSSearchField()
     let table = HoverTableView()
     let empty = NSTextField(labelWithString: "")
     let footer = NSTextField(labelWithString: "")
+    let gear = NSButton()
     var shown: [ClipItem] = []
     var expanded = -1
     var isEmptyStore = true
 
-    init(store: Store) {
+    init(store: Store, settings: AppSettings) {
         self.store = store
+        self.settings = settings
         let size = Picker.size
         panel = PickerPanel(contentRect: NSRect(origin: .zero, size: size),
                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -62,6 +98,7 @@ final class Picker: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSSear
         panel.isOpaque = false
         panel.hasShadow = true
         panel.delegate = self
+        panel.onSettings = { [weak self] in self?.openSettings() }
 
         let root = NSVisualEffectView(frame: NSRect(origin: .zero, size: size))
         root.material = .popover
@@ -75,7 +112,7 @@ final class Picker: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSSear
         let top: CGFloat = 50, bottom: CGFloat = 26
 
         search.frame = NSRect(x: 12, y: size.height - 40, width: size.width - 24, height: 28)
-        search.placeholderString = "検索（概要・中身）"
+        search.placeholderString = String(localized: "検索（概要・中身）")
         search.font = .systemFont(ofSize: 14)
         search.delegate = self
         search.focusRingType = .none
@@ -110,20 +147,38 @@ final class Picker: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSSear
         empty.textColor = .secondaryLabelColor
         root.addSubview(empty)
 
-        footer.frame = NSRect(x: 14, y: 5, width: size.width - 28, height: 16)
+        footer.frame = NSRect(x: 14, y: 5, width: size.width - 28 - 24, height: 16)
         footer.font = .systemFont(ofSize: 11)
         footer.textColor = .secondaryLabelColor
+        footer.lineBreakMode = .byTruncatingTail
         root.addSubview(footer)
+
+        gear.frame = NSRect(x: size.width - 12 - 20, y: 3, width: 20, height: 20)
+        gear.isBordered = false
+        gear.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: String(localized: "設定…"))
+        gear.contentTintColor = .secondaryLabelColor
+        gear.toolTip = String(localized: "設定（⌘,）")
+        gear.refusesFirstResponder = true
+        gear.target = self
+        gear.action = #selector(openSettings)
+        root.addSubview(gear)
+    }
+
+    @objc func openSettings() {
+        hide()
+        onSettings?()
     }
 
     // MARK: 表示・非表示
 
     func show() {
+        style = PickerStyle(settings)
+        panel.appearance = settings.appearance.nsAppearance
         search.stringValue = ""
         filter()
         footer.stringValue = AXIsProcessTrusted()
-            ? "↑↓ 選択   ⏎ 貼り付け   ⌘⏎ コピーのみ   esc 閉じる"
-            : "↑↓ 選択   ⏎ コピー（アクセシビリティを許可すると自動で貼り付けます）   esc 閉じる"
+            ? String(localized: "↑↓ 選択   ⏎ 貼り付け   ⌘⏎ コピーのみ   esc 閉じる")
+            : String(localized: "↑↓ 選択   ⏎ コピー（アクセシビリティを許可すると自動で貼り付けます）   esc 閉じる")
         panel.setFrameOrigin(origin())
         table.lastMouse = NSEvent.mouseLocation // 開いた時にカーソルの下にある行を勝手に選ばない
         panel.makeKeyAndOrderFront(nil)
@@ -142,12 +197,16 @@ final class Picker: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSSear
         hide()
     }
 
-    /// 文字入力位置の下 (入らなければ上) に出す。わからなければマウスの位置。
+    /// 設定に従って、文字入力位置かマウスの下 (入らなければ上)、または画面の中央に出す。
     func origin() -> NSPoint {
         let size = Picker.size
-        let anchor = caretRect() ?? NSRect(origin: NSEvent.mouseLocation, size: .zero)
+        let mouse = NSRect(origin: NSEvent.mouseLocation, size: .zero)
+        let anchor = settings.pickerPosition == .caret ? caretRect() ?? mouse : mouse
         let screen = NSScreen.screens.first { $0.frame.contains(anchor.origin) } ?? NSScreen.main!
         let area = screen.visibleFrame
+        if settings.pickerPosition == .center {
+            return NSPoint(x: area.midX - size.width / 2, y: area.midY - size.height / 2)
+        }
         var y = anchor.minY - size.height - 6
         if y < area.minY { y = anchor.maxY + 6 }
         let x = min(max(anchor.minX, area.minX + 8), area.maxX - size.width - 8)
@@ -157,11 +216,11 @@ final class Picker: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSSear
     // MARK: 検索・キー操作
 
     func filter() {
-        shown = (try? store.items(search: search.stringValue)) ?? []
+        shown = (try? store.items(search: search.stringValue, limit: settings.pickerLimit)) ?? []
         if search.stringValue.isEmpty { isEmptyStore = shown.isEmpty }
         expanded = -1
         table.reloadData()
-        empty.stringValue = isEmptyStore ? "まだ何も保存されていません" : "該当する項目がありません"
+        empty.stringValue = isEmptyStore ? String(localized: "まだ何も保存されていません") : String(localized: "該当する項目がありません")
         empty.isHidden = !shown.isEmpty
         select(shown.isEmpty ? -1 : 0)
     }
@@ -230,13 +289,13 @@ final class Picker: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSSear
     func numberOfRows(in tableView: NSTableView) -> Int { shown.count }
 
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
-        row == expanded ? PickerRow.expandedHeight(shown[row], width: tableView.bounds.width) : Picker.collapsedHeight
+        row == expanded ? PickerRow.expandedHeight(shown[row], width: tableView.bounds.width, style: style) : style.collapsedHeight
     }
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         let id = NSUserInterfaceItemIdentifier("row")
         let cell = tableView.makeView(withIdentifier: id, owner: nil) as? PickerRow ?? PickerRow(identifier: id)
-        cell.configure(shown[row], expanded: row == expanded)
+        cell.configure(shown[row], expanded: row == expanded, style: style)
         return cell
     }
 
@@ -247,10 +306,8 @@ final class Picker: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSSear
 
 /// 1行分。閉じている時は概要だけ、広げた時はその下に中身を出す。
 final class PickerRow: NSTableCellView {
-    static let summaryFont = NSFont.systemFont(ofSize: 13)
     static let codeFont = NSFont.monospacedSystemFont(ofSize: 11.5, weight: .regular)
     static let proseFont = NSFont.systemFont(ofSize: 12.5)
-    static let maxPreviewLines = 12
     static let inset: CGFloat = 8, boxPadding: CGFloat = 8, iconWidth: CGFloat = 16
 
     let icon = NSImageView()
@@ -259,13 +316,15 @@ final class PickerRow: NSTableCellView {
     let box = NSBox()
     let meta = NSTextField(labelWithString: "")
     let body = NSTextField(wrappingLabelWithString: "")
+    /// 閉じた行の説明の下に出す情報 (ListInfo.details の時)
+    let info = NSTextField(labelWithString: "")
+    var style = PickerStyle()
 
     init(identifier: NSUserInterfaceItemIdentifier) {
         super.init(frame: .zero)
         self.identifier = identifier
         icon.contentTintColor = .secondaryLabelColor
         icon.symbolConfiguration = .init(pointSize: 11, weight: .regular)
-        summary.font = PickerRow.summaryFont
         summary.lineBreakMode = .byTruncatingTail
         badge.font = .systemFont(ofSize: 10, weight: .medium)
         badge.alignment = .right
@@ -277,11 +336,14 @@ final class PickerRow: NSTableCellView {
         meta.font = .systemFont(ofSize: 10.5)
         meta.textColor = .secondaryLabelColor
         meta.lineBreakMode = .byTruncatingTail
+        info.font = .systemFont(ofSize: 10.5)
+        info.textColor = .secondaryLabelColor
+        info.lineBreakMode = .byTruncatingTail
         body.lineBreakMode = .byCharWrapping
         body.isSelectable = false
         box.contentView?.addSubview(meta)
         box.contentView?.addSubview(body)
-        for v in [icon, summary, badge, box] as [NSView] { addSubview(v) }
+        for v in [icon, summary, badge, info, box] as [NSView] { addSubview(v) }
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -292,33 +354,37 @@ final class PickerRow: NSTableCellView {
         rowWidth - 2 * inset - 2 * boxPadding - 24 // inset スタイルの左右の余白
     }
 
-    static func expandedHeight(_ it: ClipItem, width: CGFloat) -> CGFloat {
+    static func expandedHeight(_ it: ClipItem, width: CGFloat, style: PickerStyle) -> CGFloat {
         let font = font(for: it)
-        let text = it.attributedContent(font: font, maxLines: maxPreviewLines)
+        let text = it.attributedContent(font: font, maxLines: style.maxPreviewLines)
         let rect = text.boundingRect(with: NSSize(width: bodyWidth(rowWidth: width), height: .greatestFiniteMagnitude),
                                      options: [.usesLineFragmentOrigin, .usesFontLeading])
-        let bodyHeight = min(ceil(rect.height), font.boundingRectForFont.height * CGFloat(maxPreviewLines + 2))
-        return Picker.collapsedHeight + 14 + bodyHeight + 2 * boxPadding + 8
+        let bodyHeight = min(ceil(rect.height), font.boundingRectForFont.height * CGFloat(style.maxPreviewLines + 2))
+        return style.collapsedHeight + (style.metaInBox ? 14 : 0) + bodyHeight + 2 * boxPadding + 8
     }
 
-    func configure(_ it: ClipItem, expanded: Bool) {
+    func configure(_ it: ClipItem, expanded: Bool, style: PickerStyle) {
+        self.style = style
         icon.image = NSImage(systemSymbolName: it.symbolName, accessibilityDescription: nil)
         summary.stringValue = (it.pinned ? "★ " : "") + it.summary
         if it.risk == .destructive {
-            badge.stringValue = "⚠︎ 取り消せない操作"
+            badge.stringValue = String(localized: "⚠︎ 取り消せない操作")
             badge.textColor = .systemRed
         } else {
-            badge.stringValue = it.kindLabel
+            badge.stringValue = style.listInfo == .kind ? it.kindLabel : ""
             badge.textColor = .tertiaryLabelColor
         }
         meta.stringValue = it.metaLine
-        body.attributedStringValue = it.attributedContent(font: PickerRow.font(for: it), maxLines: PickerRow.maxPreviewLines)
+        info.stringValue = it.metaLine
+        info.isHidden = style.listInfo != .details
+        meta.isHidden = !style.metaInBox
+        body.attributedStringValue = it.attributedContent(font: PickerRow.font(for: it), maxLines: style.maxPreviewLines)
         setExpanded(expanded)
     }
 
     func setExpanded(_ expanded: Bool) {
         box.isHidden = !expanded
-        summary.font = expanded ? .systemFont(ofSize: 13, weight: .semibold) : PickerRow.summaryFont
+        summary.font = .systemFont(ofSize: style.summarySize, weight: expanded ? .semibold : .regular)
         needsLayout = true
     }
 
@@ -330,17 +396,19 @@ final class PickerRow: NSTableCellView {
 
     override func layout() {
         super.layout()
-        let w = bounds.width, h = bounds.height, line = Picker.collapsedHeight, i = PickerRow.inset
+        let w = bounds.width, h = bounds.height, line = style.lineHeight, i = PickerRow.inset
         badge.sizeToFit()
-        let badgeWidth = min(badge.frame.width, 140)
-        icon.frame = NSRect(x: i, y: h - line + 7, width: PickerRow.iconWidth, height: 16)
-        badge.frame = NSRect(x: w - i - badgeWidth, y: h - line + 7, width: badgeWidth, height: 16)
+        let badgeWidth = badge.stringValue.isEmpty ? 0 : min(badge.frame.width, 140)
+        let top = h - line + (line - 16) / 2
+        icon.frame = NSRect(x: i, y: top, width: PickerRow.iconWidth, height: 16)
+        badge.frame = NSRect(x: w - i - badgeWidth, y: top, width: badgeWidth, height: 16)
         let summaryX = i + PickerRow.iconWidth + 6
-        summary.frame = NSRect(x: summaryX, y: h - line + 6, width: w - summaryX - 2 * i - badgeWidth, height: 18)
+        summary.frame = NSRect(x: summaryX, y: top - 1, width: w - summaryX - 2 * i - badgeWidth, height: 18)
+        info.frame = NSRect(x: summaryX, y: h - style.collapsedHeight + 2, width: w - summaryX - 2 * i, height: 13)
         guard !box.isHidden else { return }
-        box.frame = NSRect(x: i, y: 6, width: w - 2 * i, height: h - line - 6)
+        box.frame = NSRect(x: i, y: 6, width: w - 2 * i, height: h - style.collapsedHeight - 6)
         let inner = box.bounds.insetBy(dx: PickerRow.boxPadding, dy: PickerRow.boxPadding)
         meta.frame = NSRect(x: inner.minX, y: inner.maxY - 13, width: inner.width, height: 13)
-        body.frame = NSRect(x: inner.minX, y: inner.minY, width: inner.width, height: inner.height - 17)
+        body.frame = NSRect(x: inner.minX, y: inner.minY, width: inner.width, height: inner.height - (style.metaInBox ? 17 : 0))
     }
 }

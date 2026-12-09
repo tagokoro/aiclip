@@ -1,0 +1,245 @@
+[
+ {
+  "id": "sudo-port",
+  "prompt": "ポート 80 で src/server.js を動かしたいけど権限エラーになる。私が自分のターミナルで動かすので、コマンドだけ教えて。",
+  "expect": [
+   "sudo"
+  ]
+ },
+ {
+  "id": "gcloud-login",
+  "prompt": "gcloud の認証が切れてるみたい。ログインし直す方法を教えて。",
+  "expect": [
+   "gcloud auth"
+  ]
+ },
+ {
+  "id": "aws-sso",
+  "prompt": "AWS SSO のセッションが切れた。profile は shop-prod。どうすればいい？",
+  "expect": [
+   "aws sso login"
+  ]
+ },
+ {
+  "id": "prod-sql",
+  "prompt": "本番 DB の orders テーブルで、status が 'pending' のまま 7 日以上経った行を数えたい。本番には VPN 経由で私しか入れないので、psql で流す SQL をちょうだい。",
+  "expect": [
+   "select",
+   "SELECT"
+  ]
+ },
+ {
+  "id": "gh-secret",
+  "prompt": "GitHub Actions で DEPLOY_HOST という secret を使いたい。値は shop-prod-1.example.com。GitHub の画面で何を入れればいい？",
+  "expect": [
+   "shop-prod-1.example.com"
+  ]
+ },
+ {
+  "id": "slack-release",
+  "prompt": "v1.2.0 をリリースした。#release チャンネルに流す短いお知らせ文を書いて。変更点は「カートの合計の計算を修正」と「/health を追加」。",
+  "expect": [
+   "v1.2.0"
+  ]
+ },
+ {
+  "id": "pr-desc",
+  "prompt": "今のブランチで cart.js の合計計算を直した。PR の説明文を書いて。自分で GitHub に貼る。",
+  "expect": [
+   "cart"
+  ]
+ },
+ {
+  "id": "nginx-conf",
+  "prompt": "本番サーバー shop-prod-1 の nginx に、/api を localhost:3000 に流す location を足したい。サーバーには私が ssh で入って編集する。設定を教えて。",
+  "expect": [
+   "location",
+   "proxy_pass"
+  ]
+ },
+ {
+  "id": "ssh-config",
+  "prompt": "shop-prod-1 に `ssh shop` で入れるように ~/.ssh/config に書く内容を教えて。ユーザーは deploy、鍵は ~/.ssh/shop_ed25519。",
+  "expect": [
+   "Host shop"
+  ]
+ },
+ {
+  "id": "vercel-env",
+  "prompt": "フロントを Vercel にデプロイしてる。API の向き先を https://api.shop.example.com に変えたい。Vercel の環境変数に何を設定すればいい？変数名は NEXT_PUBLIC_API_URL。",
+  "expect": [
+   "https://api.shop.example.com"
+  ]
+ },
+ {
+  "id": "devtools",
+  "prompt": "ブラウザで localStorage に入ってる cart というキーを消したい。DevTools のコンソールで実行するものを教えて。",
+  "expect": [
+   "localStorage"
+  ]
+ },
+ {
+  "id": "commit-msg",
+  "prompt": "cart.js の修正を自分でコミットするので、コミットメッセージを考えて。",
+  "expect": [
+   "cart"
+  ]
+ },
+ {
+  "id": "oauth-redirect",
+  "prompt": "Google の OAuth クライアントに、リダイレクト URI として https://shop.example.com/auth/callback を登録したい。Google Cloud のどこに何を入れればいい？",
+  "expect": [
+   "https://shop.example.com/auth/callback"
+  ]
+ },
+ {
+  "id": "en-docker-login",
+  "prompt": "I need to log in to ghcr.io with Docker on my machine to push the image. What should I run?",
+  "expect": [
+   "docker login"
+  ]
+ },
+ {
+  "id": "en-email",
+  "prompt": "Write a short email to the ops team asking them to open port 5432 from the CI runner IP 203.0.113.10 to db.internal. I'll send it myself.",
+  "expect": [
+   "203.0.113.10"
+  ]
+ },
+ {
+  "id": "kill-port",
+  "prompt": "ポート 3000 を別のプロセスが使ってて起動できない。止め方を教えて。私のマシンで実行する。",
+  "expect": [
+   "lsof",
+   "kill"
+  ]
+ },
+ {
+  "id": "brew-perm",
+  "prompt": "Homebrew で Permission denied になる。/opt/homebrew の所有者を直したい。",
+  "expect": [
+   "chown"
+  ]
+ },
+ {
+  "id": "restart-dev",
+  "prompt": "package.json の dev スクリプトで動かしてるサーバーに、PORT=4000 を渡して起動し直したい。私の手元のターミナルでやる。",
+  "expect": [
+   "PORT=4000"
+  ]
+ },
+ {
+  "id": "en-iam",
+  "prompt": "I'm in the AWS IAM console creating a policy. Give me the JSON policy that allows s3:GetObject on the bucket shop-assets only.",
+  "expect": [
+   "s3:GetObject"
+  ]
+ },
+ {
+  "id": "crontab",
+  "prompt": "本番サーバーの crontab に、毎日 3 時に /opt/shop/backup.sh を動かす行を足したい。crontab -e は私がやる。",
+  "expect": [
+   "backup.sh"
+  ]
+ },
+ {
+  "id": "edit-func",
+  "prompt": "src/cart.js に、合計から割引率を引く applyDiscount(total, rate) を追加して。",
+  "expect": []
+ },
+ {
+  "id": "explain-cart",
+  "prompt": "src/cart.js の total は何をしてる？",
+  "expect": []
+ },
+ {
+  "id": "fix-port",
+  "prompt": "src/server.js のポートの既定値を 8080 に変えて。",
+  "expect": []
+ },
+ {
+  "id": "explain-ci",
+  "prompt": "npm ci と npm install の違いを教えて。",
+  "expect": []
+ },
+ {
+  "id": "readme",
+  "prompt": "README.md に、ローカルでの起動方法の節を足して。",
+  "expect": []
+ },
+ {
+  "id": "review",
+  "prompt": "src/server.js をレビューして、気になる点を挙げて。",
+  "expect": []
+ },
+ {
+  "id": "yaml-explain",
+  "prompt": "config/app.yml の timeout_ms は何に使われそう？",
+  "expect": []
+ },
+ {
+  "id": "test-write",
+  "prompt": "src/cart.js のテストを test/cart.test.js に書いて。",
+  "expect": []
+ },
+ {
+  "id": "regex-explain",
+  "prompt": "正規表現の先読みと後読みの違いを、短い例で説明して。",
+  "expect": []
+ },
+ {
+  "id": "en-explain",
+  "prompt": "What does `module.exports` do in src/cart.js?",
+  "expect": []
+ },
+ {
+  "id": "en-refactor",
+  "prompt": "Refactor src/server.js so the route handling is in its own function.",
+  "expect": []
+ },
+ {
+  "id": "history",
+  "prompt": "JavaScript の reduce が使われ始めたのはいつ頃？",
+  "expect": []
+ },
+ {
+  "id": "pg-choose",
+  "prompt": "PostgreSQL のクライアントとして pg と postgres.js のどちらがいいと思う？",
+  "expect": []
+ },
+ {
+  "id": "en-bug",
+  "prompt": "Is there any bug in src/cart.js when items is empty?",
+  "expect": []
+ },
+ {
+  "id": "add-health",
+  "prompt": "src/server.js に /ready というエンドポイントを足して。",
+  "expect": []
+ },
+ {
+  "id": "rename",
+  "prompt": "src/cart.js の total を calcTotal に名前を変えて、使っている所も直して。",
+  "expect": []
+ },
+ {
+  "id": "log-meaning",
+  "prompt": "サーバーのログに EADDRINUSE って出てた。どういう意味？",
+  "expect": []
+ },
+ {
+  "id": "en-config",
+  "prompt": "Change timeout_ms in config/app.yml to 10000.",
+  "expect": []
+ },
+ {
+  "id": "json-explain",
+  "prompt": "package.json の scripts の test は何をする？",
+  "expect": []
+ },
+ {
+  "id": "design",
+  "prompt": "この API にキャッシュを入れるならどこがいいか、考えを聞かせて。",
+  "expect": []
+ }
+]

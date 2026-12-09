@@ -50,7 +50,7 @@ struct HistoryView: View {
                         Image(systemName: item.symbolName).foregroundStyle(.secondary).frame(width: 16)
                         VStack(alignment: .leading, spacing: 2) {
                             Text((item.pinned ? "★ " : "") + item.summary).lineLimit(1)
-                            Text("\(item.kindLabel) · \(ago(item.createdAt))").font(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: "\(item.kindLabel) · \(addedAt(item.createdAt))").font(.caption).foregroundStyle(.secondary)
                         }
                         if item.risk == .destructive {
                             Spacer()
@@ -107,14 +107,18 @@ struct HistoryDetail: View {
             Divider()
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(item.metaLine).font(.caption).foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.metaLine)
+                        Text("追加した日時: \(addedAtFull(item.createdAt))")
+                    }
+                    .font(.caption).foregroundStyle(.secondary)
                     Text(item.summary).font(.title3.weight(.semibold)).textSelection(.enabled)
                     if item.risk == .destructive {
                         Label("データの削除など、取り消せない操作です", systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.red).font(.callout)
                     }
                     if !item.placeholders.isEmpty {
-                        Label("置き換えが必要: " + item.placeholders.joined(separator: "、"), systemImage: "pencil")
+                        Label("置き換えが必要: \(item.placeholders.joined(separator: String(localized: "、", comment: "並べる時の区切り")))", systemImage: "pencil")
                             .foregroundStyle(.orange).font(.callout)
                     }
                     if !item.prompt.isEmpty {

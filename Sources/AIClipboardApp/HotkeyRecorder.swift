@@ -104,7 +104,7 @@ final class HotkeyRecorderView: NSView {
 
     private func refresh() {
         if recording {
-            label.stringValue = held.isEmpty ? "キーを押してください…" : KeyCombo.modifierLabel(held) + "…"
+            label.stringValue = held.isEmpty ? String(localized: "キーを押してください…") : KeyCombo.modifierLabel(held) + "…"
             label.textColor = .controlAccentColor
         } else {
             label.stringValue = combo.label
