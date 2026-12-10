@@ -58,19 +58,12 @@ open ~/Applications/"ClipStash.app"
 
 ## AI がいつ保存するか
 
-「会話の外へ、あなたが手で持ち出して使うもの」だけを保存します。AI が自分でファイルに書いたコードや実行済みのコマンド、例示、ログ、秘密情報は保存しません。全文は `clipstash guidelines` で見られます（`Sources/ClipCore/Guidelines.swift`）。
+「会話の外へ、あなたが手で持ち出して使うもの」だけを保存します。AI が自分でファイルに書いたコードや実行済みのコマンド、例示、ログ、秘密情報は保存しません。全文は `clipstash guidelines` か [保存の基準](docs/features/saving-rules.ja.md) で見られます。
 
 ## 開発
 
 ```bash
-swift build
-swift test   # ストア、MCP、フックの判定 (Tests/ClipCoreTests/Scenarios/hook.json)、連携設定
+swift test   # テスト
 ```
 
-画面の文字列を足したり変えたりしたら、`scripts/sync-strings.sh` で `Resources/Localizable.xcstrings` に集め、英語の訳を埋めます。
-
-## リリース（メンテナー向け）
-
-1. 最初の一度だけ `scripts/make-signing-keys.sh` で、アプリに署名する自己署名の証明書と、Sparkle の鍵を作ります（`~/.clipstash-signing`）。なくすと利用者の許可や自動更新に響くので、別の場所にもバックアップします。
-2. GitHub の Secrets に `SIGN_P12_BASE64`・`SIGN_P12_PASSWORD`・`SPARKLE_ED_KEY` を登録します（`.github/workflows/release.yml` を参照）。
-3. `v0.2.0` のようなタグを push すると、CI が署名した DMG と appcast.xml を GitHub Release に添付します。手元では `VERSION=0.2.0 scripts/release.sh` で同じものを `build/release/` に作れます。
+設計の文書、開発の決まりごと、リリースの手順は [docs/](docs/README.ja.md) にあります。

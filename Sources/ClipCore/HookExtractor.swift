@@ -1,7 +1,7 @@
 import Foundation
 
 /// Claude Code の Stop フック用。AI が save_to_clipboard を呼び忘れた時の補助として、
-/// 回答のうち「ユーザーが手で持ち出すもの」だけを Guidelines と同じ基準で拾う (docs/saving-rules.md)。
+/// 回答のうち「ユーザーが手で持ち出すもの」だけを Guidelines と同じ基準で拾う (docs/features/saving-rules.md)。
 /// コードブロックと、依頼文の中のインラインコード (「別のターミナルで `aws configure` を実行してください」) を見る。
 /// 迷ったら保存しない (precision 優先)。
 public enum HookExtractor {

@@ -50,23 +50,17 @@ It's bundled with the app (`ClipStash.app/Contents/MacOS/clipstash`). Its output
 
 ## When AI saves something
 
-Only things you'll carry out of the conversation by hand. Code the AI already wrote to a file, commands it already ran, examples, logs, and secrets are not saved. See `clipstash guidelines` for the full rules (`Sources/ClipCore/Guidelines.swift`).
+Only things you'll carry out of the conversation by hand. Code the AI already wrote to a file, commands it already ran, examples, logs, and secrets are not saved. See `clipstash guidelines` or [Saving rules](docs/features/saving-rules.md) for the full rules.
 
 ## Development
 
 ```bash
-swift test                     # store, MCP, hook rules (Tests/ClipCoreTests/Scenarios/hook.json), integrations
+swift test                     # tests
 ./scripts/bundle.sh            # build build/ClipStash.app
 ./scripts/bundle.sh --install  # put it in ~/Applications
 ```
 
-After adding or changing on-screen text, run `scripts/sync-strings.sh` to collect it into `Resources/Localizable.xcstrings` and fill in the English translations. The source language is Japanese.
-
-## Releasing (maintainers)
-
-1. Once, run `scripts/make-signing-keys.sh` to create the self-signed certificate used to sign the app and the Sparkle key (`~/.clipstash-signing`). Back them up elsewhere: losing them means users have to re-allow Accessibility, and automatic updates stop reaching them.
-2. Add `SIGN_P12_BASE64`, `SIGN_P12_PASSWORD`, and `SPARKLE_ED_KEY` to the repository's GitHub Secrets (see `.github/workflows/release.yml`).
-3. Push a tag like `v0.2.0`. CI attaches a signed DMG and appcast.xml to a GitHub Release. Locally, `VERSION=0.2.0 scripts/release.sh` builds the same files in `build/release/`.
+Design documents, development rules, and the release process are in [docs/](docs/README.md).
 
 ## License
 
