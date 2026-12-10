@@ -3,11 +3,11 @@
 #   identity.p12 / password  アプリに署名する自己署名の証明書。毎回同じ証明書で署名すると、更新してもアクセシビリティの許可が残る
 #   sparkle-ed25519          Sparkle の更新ファイルに署名する EdDSA の秘密鍵。公開鍵は Resources/sparkle-public-key に書き出す
 # どちらもなくすと、利用者に許可を与え直してもらったり、自動更新が届かなくなったりするので、必ず別の場所にもバックアップする。
-#   保存先  AICLIP_SIGNING_DIR (既定 ~/.ai-clipboard-signing)
+#   保存先  AICLIP_SIGNING_DIR (既定 ~/.aiclip-signing)
 set -e
 cd "$(dirname "$0")/.."
-DIR="${AICLIP_SIGNING_DIR:-$HOME/.ai-clipboard-signing}"
-NAME="AI Clipboard Self-Signed"
+DIR="${AICLIP_SIGNING_DIR:-$HOME/.aiclip-signing}"
+NAME="aiclip Self-Signed"
 mkdir -p "$DIR"
 chmod 700 "$DIR"
 WORK="$(mktemp -d)"

@@ -292,46 +292,6 @@
         }
       }
     },
-    "AI Clipboard の履歴": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Clipboard History"
-          }
-        }
-      }
-    },
-    "AI Clipboard の設定": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Clipboard Settings"
-          }
-        }
-      }
-    },
-    "AI Clipboard へようこそ": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Welcome to AI Clipboard"
-          }
-        }
-      }
-    },
-    "AI Clipboard を終了": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quit AI Clipboard"
-          }
-        }
-      }
-    },
     "AI が説明": {
       "localizations": {
         "en": {
@@ -464,16 +424,6 @@
           "stringUnit": {
             "state": "translated",
             "value": ", "
-          }
-        }
-      }
-    },
-    "「システム設定 → プライバシーとセキュリティ → アクセシビリティ」で AI Clipboard をオンにしてください。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Turn on AI Clipboard in System Settings → Privacy & Security → Accessibility."
           }
         }
       }
@@ -1493,7 +1443,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This lets AI Clipboard paste the chosen item into your app (by pressing ⌘V for you) and show the popup next to the text cursor."
+            "value": "This lets aiclip paste the chosen item into your app (by pressing ⌘V for you) and show the popup next to the text cursor."
           }
         }
       }
@@ -1514,6 +1464,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Select an item to see its content"
+          }
+        }
+      }
+    },
+    "「システム設定 → プライバシーとセキュリティ → アクセシビリティ」で aiclip をオンにしてください。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on aiclip in System Settings → Privacy & Security → Accessibility."
+          }
+        }
+      }
+    },
+    "AI が保存したものだけ出す": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show only items saved by AI"
+          }
+        }
+      }
+    },
+    "aiclip の履歴": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aiclip History"
+          }
+        }
+      }
+    },
+    "aiclip の設定": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aiclip Settings"
+          }
+        }
+      }
+    },
+    "aiclip へようこそ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to aiclip"
+          }
+        }
+      }
+    },
+    "aiclip を終了": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit aiclip"
+          }
+        }
+      }
+    },
+    "手でコピーしたものはポップアップに出さず、検索しても出ません。履歴の画面ではすべて見られます。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Things you copied yourself won't appear in the popup, even when you search. The History window still shows everything."
           }
         }
       }

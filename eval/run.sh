@@ -21,7 +21,7 @@ run_one() {
   mkdir -p "$tmp/home"
   prompt="$(python3 -c 'import json,sys; print(next(s["prompt"] for s in json.load(open("eval/scenarios.json")) if s["id"]==sys.argv[1]))' "$id")"
   cat > "$tmp/mcp.json" <<EOF
-{"mcpServers": {"ai-clipboard": {"command": "$AICLIP", "args": ["mcp"], "env": {"AICLIP_HOME": "$tmp/home", "AICLIP_NO_COPY": "1"}}}}
+{"mcpServers": {"aiclip": {"command": "$AICLIP", "args": ["mcp"], "env": {"AICLIP_HOME": "$tmp/home", "AICLIP_NO_COPY": "1"}}}}
 EOF
   if [ "$cond" = "B" ]; then
     echo "{\"hooks\": {\"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"'$AICLIP' hook session-start\"}]}]}}" > "$tmp/settings.json"
@@ -33,7 +33,7 @@ EOF
     --output-format json --no-session-persistence --max-budget-usd 1 \
     --setting-sources project --settings "$tmp/settings.json" \
     --strict-mcp-config --mcp-config "$tmp/mcp.json" \
-    --tools "Read,Edit,Write,Glob,Grep" --allowedTools "mcp__ai-clipboard__save_to_clipboard,Edit,Write" \
+    --tools "Read,Edit,Write,Glob,Grep" --allowedTools "mcp__aiclip__save_to_clipboard,Edit,Write" \
     --permission-mode acceptEdits ${MODEL:+--model "$MODEL"} \
     > "$OUT/$cond/$id.reply.json" 2> "$OUT/$cond/$id.stderr") || true
   AICLIP_HOME="$tmp/home" python3 - "$tmp/home/history.sqlite" > "$OUT/$cond/$id.saved.json" <<'EOF'

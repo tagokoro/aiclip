@@ -13,16 +13,18 @@ private let SQLITE_TRANSIENT = unsafeBitCast(-1, to: sqlite3_destructor_type.sel
 
 /// 履歴の保存先。アプリと CLI (MCP・フック) が別プロセスから同時に読み書きするので、SQLite の WAL モードを使う。
 public final class Store {
-    public static let changedNotification = "com.aiclipboard.changed"
+    public static let changedNotification = "com.aiclip.changed"
 
     public static var defaultDirectory: URL {
         if let home = ProcessInfo.processInfo.environment["AICLIP_HOME"] { return URL(fileURLWithPath: home) }
-        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("AI Clipboard")
+        let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("aiclip")
+        PreviousName.moveDirectory(to: directory)
+        return directory
     }
 
     /// アプリの設定の保存先。CLI (MCP・フック) も同じ上限を使うためにここから読む。
-    public static let defaultsDomain = "com.aiclipboard.app"
+    public static let defaultsDomain = "com.aiclip.app"
 
     /// アプリと CLI で共有する設定。アプリに同梱された aiclip はアプリと同じバンドル ID になり、
     /// 自分のバンドル ID は suiteName に使えないので、その時は standard を使う。
@@ -200,23 +202,26 @@ public final class Store {
     """
 
     /// ピン留めを先に、新しい順に返す。`search` を渡すと題・説明・中身・質問から探す。
-    public func items(search: String = "", limit: Int = 500) throws -> [ClipItem] {
+    /// `sources` を渡すと、その経路で保存したものだけにする（空ならすべて）。
+    public func items(search: String = "", limit: Int = 500, sources: [ClipItem.Source] = []) throws -> [ClipItem] {
         let q = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        // 経路は enum の値だけなので、そのまま SQL に書いてよい
+        let only = sources.isEmpty ? "" : "AND source IN (" + sources.map { "'\($0.rawValue)'" }.joined(separator: ", ") + ")"
         let order = "ORDER BY pinned DESC, created_at DESC LIMIT ?"
         if q.isEmpty {
-            return try query("SELECT \(Store.columns) FROM items \(order)", [limit], Store.decode)
+            return try query("SELECT \(Store.columns) FROM items WHERE 1 \(only) \(order)", [limit], Store.decode)
         }
         if q.count >= 3 {
             let phrase = "\"" + q.replacingOccurrences(of: "\"", with: "\"\"") + "\""
             return try query("""
-            SELECT \(Store.columns) FROM items WHERE rowid IN (SELECT rowid FROM items_fts WHERE items_fts MATCH ?) \(order)
+            SELECT \(Store.columns) FROM items WHERE rowid IN (SELECT rowid FROM items_fts WHERE items_fts MATCH ?) \(only) \(order)
             """, [phrase, limit], Store.decode)
         }
         let like = "%" + q.replacingOccurrences(of: "%", with: "\\%").replacingOccurrences(of: "_", with: "\\_") + "%"
         return try query("""
         SELECT \(Store.columns) FROM items
-        WHERE title LIKE ?1 ESCAPE '\\' OR description LIKE ?1 ESCAPE '\\' OR content LIKE ?1 ESCAPE '\\' OR prompt LIKE ?1 ESCAPE '\\'
-        \(order.replacingOccurrences(of: "?", with: "?2"))
+        WHERE (title LIKE ?1 ESCAPE '\\' OR description LIKE ?1 ESCAPE '\\' OR content LIKE ?1 ESCAPE '\\' OR prompt LIKE ?1 ESCAPE '\\')
+        \(only) \(order.replacingOccurrences(of: "?", with: "?2"))
         """, [like, limit], Store.decode)
     }
 
@@ -257,7 +262,7 @@ public final class Store {
 
     // MARK: - 試作版 (aiclip.py) の JSONL を取り込む
 
-    /// `~/.ai-clipboard/history.jsonl` を取り込む。取り込んだ件数を返す。
+    /// 試作版の `history.jsonl` (PreviousName.prototypeDirectory の下) を取り込む。取り込んだ件数を返す。
     @discardableResult
     public func importLegacyJSONL(_ file: URL) throws -> Int {
         guard let text = try? String(contentsOf: file, encoding: .utf8) else { return 0 }
