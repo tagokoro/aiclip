@@ -63,7 +63,6 @@ VERSION=0.2.0 scripts/release.sh --publish  # and create the GitHub Release
 | `scripts/make-dmg.sh` | Builds `build/ClipStash-<version>.dmg` (`hdiutil`) |
 | `scripts/release.sh` | Builds the DMG and appcast; `--publish` attaches them to a GitHub Release |
 | `scripts/make-signing-keys.sh` | Creates the certificate and the Sparkle key |
-| `scripts/make-icon.sh` | Exports the app icon and the README logo from the SVGs ([Building and testing](building-and-testing.md#icon-and-logo)) |
 
 `bundle.sh` loads the certificate into a temporary keychain to sign, then restores the keychain search list. It also re-signs Sparkle's XPC services and Updater.app with the same certificate.
 

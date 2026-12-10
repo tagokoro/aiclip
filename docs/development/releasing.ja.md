@@ -63,7 +63,6 @@ VERSION=0.2.0 scripts/release.sh --publish  # GitHub Release も作る
 | `scripts/make-dmg.sh` | `build/ClipStash-<版>.dmg` を作る（`hdiutil`） |
 | `scripts/release.sh` | DMG と appcast を作り、`--publish` で GitHub Release に添付する |
 | `scripts/make-signing-keys.sh` | 証明書と Sparkle の鍵を作る |
-| `scripts/make-icon.sh` | アイコンと README のロゴを SVG から書き出す（[組み立てとテスト](building-and-testing.ja.md#アイコンとロゴ)） |
 
 `bundle.sh` は一時的なキーチェーンに証明書を読み込んで署名し、終わったらキーチェーンの検索リストを元に戻します。Sparkle の中の XPC サービスや Updater.app も同じ証明書で署名し直します。
 
