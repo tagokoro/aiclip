@@ -7,7 +7,7 @@ final class MCPServerTests: XCTestCase {
     var server: MCPServer!
 
     override func setUpWithError() throws {
-        dir = FileManager.default.temporaryDirectory.appendingPathComponent("aiclip-mcp-\(UUID().uuidString)")
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("clipstash-mcp-\(UUID().uuidString)")
         copied = []
         server = MCPServer(store: try Store(directory: dir, readSettings: false)) { [unowned self] in copied.append($0); return true }
     }

@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/.."
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
-swift build --product AiclipApp -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$OUT"
+swift build --product ClipStashApp -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$OUT"
 [ -f Resources/Localizable.xcstrings ] || echo '{"sourceLanguage":"ja","strings":{},"version":"1.0"}' > Resources/Localizable.xcstrings
 xcrun xcstringstool sync Resources/Localizable.xcstrings --stringsdata "$OUT"/*.stringsdata
 echo "更新しました: Resources/Localizable.xcstrings"

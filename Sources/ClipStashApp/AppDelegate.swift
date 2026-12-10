@@ -33,8 +33,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         settings.migrateLegacy(into: store)
-        integrations = Integrations(aiclipPath: AppDelegate.aiclipPath)
-        // 改名前の名前で登録した AI ツールは、新しい名前とこのアプリの aiclip で登録し直す
+        integrations = Integrations(clipstashPath: AppDelegate.clipstashPath)
+        // 改名前の名前で登録した AI ツールは、新しい名前とこのアプリの clipstash で登録し直す
         for client in Integrations.Client.allCases where integrations.hasPreviousRegistration(client) {
             try? integrations.install(client)
         }
@@ -74,11 +74,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    /// アプリに同梱した aiclip。開発中 (swift run) は同じビルドフォルダのものを使う。
-    static var aiclipPath: String {
-        let bundled = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/aiclip")
+    /// アプリに同梱した clipstash。開発中 (swift run) は同じビルドフォルダのものを使う。
+    static var clipstashPath: String {
+        let bundled = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/clipstash")
         if FileManager.default.isExecutableFile(atPath: bundled.path) { return bundled.path }
-        let sibling = Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("aiclip")
+        let sibling = Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("clipstash")
         return sibling.path
     }
 
@@ -86,7 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func setUpMenu() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "aiclip")
+        statusItem.button?.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "ClipStash")
         let menu = NSMenu()
         hotkeyMenuItem = menu.addItem(withTitle: String(localized: "履歴を開く"), action: #selector(openPicker), keyEquivalent: "")
         menu.addItem(withTitle: String(localized: "履歴ウィンドウ…"), action: #selector(openHistory), keyEquivalent: "")
@@ -94,7 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let settingsItem = menu.addItem(withTitle: String(localized: "設定…"), action: #selector(openSettings), keyEquivalent: ",")
         menu.addItem(withTitle: String(localized: "はじめの設定をやり直す…"), action: #selector(openOnboarding), keyEquivalent: "")
         menu.addItem(.separator())
-        menu.addItem(withTitle: String(localized: "aiclip を終了"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: String(localized: "ClipStash を終了"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         for item in menu.items where item.action != #selector(NSApplication.terminate(_:)) { item.target = self }
         if canUpdate {
             let check = NSMenuItem(title: String(localized: "アップデートを確認…"),
@@ -112,17 +112,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func openHistory() {
         history.reload()
-        showWindow("history", title: String(localized: "aiclip の履歴"), content: HistoryView(model: history), resizable: true)
+        showWindow("history", title: String(localized: "ClipStash の履歴"), content: HistoryView(model: history), resizable: true)
     }
 
     @objc func openSettings() {
-        showWindow("settings", title: String(localized: "aiclip の設定"),
+        showWindow("settings", title: String(localized: "ClipStash の設定"),
                    content: SettingsView(settings: settings, store: store, integrations: integrations,
                                          updater: canUpdate ? updater.updater : nil))
     }
 
     @objc func openOnboarding() {
-        showWindow("onboarding", title: String(localized: "aiclip へようこそ"),
+        showWindow("onboarding", title: String(localized: "ClipStash へようこそ"),
                    content: OnboardingView(settings: settings, integrations: integrations) { [weak self] in
                        self?.windows["onboarding"]?.close()
                    })

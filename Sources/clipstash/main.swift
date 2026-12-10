@@ -2,24 +2,24 @@ import AppKit
 import ClipCore
 
 let usage = """
-aiclip — AI の回答から持ち出すものを履歴に溜めるアプリ aiclip のコマンドラインツール
+clipstash — AI の回答から持ち出すものを履歴に溜めるアプリ ClipStash のコマンドラインツール
 
-  aiclip mcp                  MCP サーバー (stdio) として動く
-  aiclip hook claude-code     Claude Code の Stop フックとして動く (標準入力にフックの JSON)
-  aiclip hook session-start   Claude Code の SessionStart フックとして、保存の基準の要約を出す
-  aiclip list [検索語]         履歴を一覧表示
-  aiclip show <番号>           説明と中身を表示 (1 が最新)
-  aiclip copy <番号>           クリップボードにコピー
-  aiclip import-legacy [path] 試作版の history.jsonl を取り込む (既定は試作版の保存先)
-  aiclip install <連携先|all>  AI ツールに登録する (claude-code / claude-desktop / cursor / vscode)
-  aiclip uninstall <連携先|all> 登録を解除する
-  aiclip status               各 AI ツールへの登録状況を表示
-  aiclip guidelines           AI 向けの保存基準を表示
+  clipstash mcp                  MCP サーバー (stdio) として動く
+  clipstash hook claude-code     Claude Code の Stop フックとして動く (標準入力にフックの JSON)
+  clipstash hook session-start   Claude Code の SessionStart フックとして、保存の基準の要約を出す
+  clipstash list [検索語]         履歴を一覧表示
+  clipstash show <番号>           説明と中身を表示 (1 が最新)
+  clipstash copy <番号>           クリップボードにコピー
+  clipstash import-legacy [path] 試作版の history.jsonl を取り込む (既定は試作版の保存先)
+  clipstash install <連携先|all>  AI ツールに登録する (claude-code / claude-desktop / cursor / vscode)
+  clipstash uninstall <連携先|all> 登録を解除する
+  clipstash status               各 AI ツールへの登録状況を表示
+  clipstash guidelines           AI 向けの保存基準を表示
 """
 
 func copyToClipboard(_ text: String) -> Bool {
     // 評価 (eval/run.sh) の時は、ユーザーのクリップボードを上書きしない
-    if ProcessInfo.processInfo.environment["AICLIP_NO_COPY"] != nil { return true }
+    if ProcessInfo.processInfo.environment["CLIPSTASH_NO_COPY"] != nil { return true }
     let pb = NSPasteboard.general
     pb.clearContents()
     return pb.setString(text, forType: .string)
@@ -60,9 +60,9 @@ func runHook() {
 }
 
 func integrations() -> Integrations {
-    // MCP の設定には、このコマンド自身の絶対パスを書く (アプリに同梱された aiclip を指す)
+    // MCP の設定には、このコマンド自身の絶対パスを書く (アプリに同梱された clipstash を指す)
     let path = Bundle.main.executableURL?.resolvingSymlinksInPath().path ?? CommandLine.arguments[0]
-    return Integrations(aiclipPath: path)
+    return Integrations(clipstashPath: path)
 }
 
 func clients(_ arg: String?) -> [Integrations.Client] {

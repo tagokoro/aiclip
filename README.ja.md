@@ -1,4 +1,4 @@
-# aiclip
+# ClipStash
 
 [English](README.md) | 日本語
 
@@ -14,12 +14,12 @@ AI の回答から「あなたが手で持ち出すもの」（自分で実行�
 
 対応 OS は macOS 13 以降です（Apple シリコンと Intel の両方）。
 
-1. [Releases](https://github.com/tagokoro/aiclip/releases/latest) から `aiclip-<バージョン>.dmg` をダウンロードします。
-2. DMG を開き、aiclip を Applications フォルダにドラッグします。
+1. [Releases](https://github.com/tagokoro/clipstash/releases/latest) から `ClipStash-<バージョン>.dmg` をダウンロードします。
+2. DMG を開き、ClipStash を Applications フォルダにドラッグします。
 3. 初めて開く時は「開発元を確認できない」と止められます。Apple の公証を受けていないためで、次のどれかで開けます。
    - **macOS 15 以降**: 一度開こうとして止められた後、「システム設定 → プライバシーとセキュリティ」の下の方にある「このまま開く」を押します。
    - **macOS 13・14**: Finder で Control キーを押しながらアプリをクリックし、「開く」を選びます。
-   - **ターミナルを使う場合**: `xattr -dr com.apple.quarantine "/Applications/aiclip.app"`
+   - **ターミナルを使う場合**: `xattr -dr com.apple.quarantine "/Applications/ClipStash.app"`
 
 初回はオンボーディングが開き、アクセシビリティの許可、呼び出すキー、AI ツールとの接続を順に設定します。あとからメニューバーのアイコン →「設定…」で変えられます。
 
@@ -31,34 +31,34 @@ AI の回答から「あなたが手で持ち出すもの」（自分で実行�
 
 ## プライバシー
 
-- 履歴は手元の `~/Library/Application Support/aiclip/history.sqlite` にだけ保存します。
+- 履歴は手元の `~/Library/Application Support/ClipStash/history.sqlite` にだけ保存します。
 - 利用状況などの情報は送りません。外へ出る通信は、更新の確認で GitHub の appcast.xml を取りに行くことだけです。
 - パスワード管理アプリが「記録しない」と印を付けたコピーと、API キーやパスワードらしき内容は記録しません。
 
 ## 組み立てと起動（開発中）
 
 ```bash
-./scripts/bundle.sh            # build/aiclip.app を作る
+./scripts/bundle.sh            # build/ClipStash.app を作る
 ./scripts/bundle.sh --install  # ~/Applications に置く
-open ~/Applications/"aiclip.app"
+open ~/Applications/"ClipStash.app"
 ```
 
-## コマンドラインの aiclip
+## コマンドラインの clipstash
 
-アプリに同梱されています（`aiclip.app/Contents/MacOS/aiclip`）。
+アプリに同梱されています（`ClipStash.app/Contents/MacOS/clipstash`）。
 
 | コマンド | 内容 |
 |---|---|
-| `aiclip install <claude-code\|claude-desktop\|cursor\|vscode\|all>` | AI ツールに登録する。設定ファイルは書き換える前にバックアップを取る |
-| `aiclip uninstall <…>` | 登録を解除する |
-| `aiclip status` | 登録状況 |
-| `aiclip list [検索語]` / `show N` / `copy N` | 履歴を見る・コピーする |
-| `aiclip guidelines` | AI に渡している「いつ保存するか」の基準 |
-| `aiclip mcp` / `aiclip hook claude-code` | AI ツールから呼ばれる（直接使うことはない） |
+| `clipstash install <claude-code\|claude-desktop\|cursor\|vscode\|all>` | AI ツールに登録する。設定ファイルは書き換える前にバックアップを取る |
+| `clipstash uninstall <…>` | 登録を解除する |
+| `clipstash status` | 登録状況 |
+| `clipstash list [検索語]` / `show N` / `copy N` | 履歴を見る・コピーする |
+| `clipstash guidelines` | AI に渡している「いつ保存するか」の基準 |
+| `clipstash mcp` / `clipstash hook claude-code` | AI ツールから呼ばれる（直接使うことはない） |
 
 ## AI がいつ保存するか
 
-「会話の外へ、あなたが手で持ち出して使うもの」だけを保存します。AI が自分でファイルに書いたコードや実行済みのコマンド、例示、ログ、秘密情報は保存しません。全文は `aiclip guidelines` で見られます（`Sources/ClipCore/Guidelines.swift`）。
+「会話の外へ、あなたが手で持ち出して使うもの」だけを保存します。AI が自分でファイルに書いたコードや実行済みのコマンド、例示、ログ、秘密情報は保存しません。全文は `clipstash guidelines` で見られます（`Sources/ClipCore/Guidelines.swift`）。
 
 ## 開発
 
@@ -71,6 +71,6 @@ swift test   # ストア、MCP、フックの判定 (Tests/ClipCoreTests/Scenari
 
 ## リリース（メンテナー向け）
 
-1. 最初の一度だけ `scripts/make-signing-keys.sh` で、アプリに署名する自己署名の証明書と、Sparkle の鍵を作ります（`~/.aiclip-signing`）。なくすと利用者の許可や自動更新に響くので、別の場所にもバックアップします。
+1. 最初の一度だけ `scripts/make-signing-keys.sh` で、アプリに署名する自己署名の証明書と、Sparkle の鍵を作ります（`~/.clipstash-signing`）。なくすと利用者の許可や自動更新に響くので、別の場所にもバックアップします。
 2. GitHub の Secrets に `SIGN_P12_BASE64`・`SIGN_P12_PASSWORD`・`SPARKLE_ED_KEY` を登録します（`.github/workflows/release.yml` を参照）。
 3. `v0.2.0` のようなタグを push すると、CI が署名した DMG と appcast.xml を GitHub Release に添付します。手元では `VERSION=0.2.0 scripts/release.sh` で同じものを `build/release/` に作れます。

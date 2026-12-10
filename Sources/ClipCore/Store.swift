@@ -13,20 +13,20 @@ private let SQLITE_TRANSIENT = unsafeBitCast(-1, to: sqlite3_destructor_type.sel
 
 /// 履歴の保存先。アプリと CLI (MCP・フック) が別プロセスから同時に読み書きするので、SQLite の WAL モードを使う。
 public final class Store {
-    public static let changedNotification = "com.aiclip.changed"
+    public static let changedNotification = "com.clipstash.changed"
 
     public static var defaultDirectory: URL {
-        if let home = ProcessInfo.processInfo.environment["AICLIP_HOME"] { return URL(fileURLWithPath: home) }
+        if let home = ProcessInfo.processInfo.environment["CLIPSTASH_HOME"] { return URL(fileURLWithPath: home) }
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("aiclip")
+            .appendingPathComponent("ClipStash")
         PreviousName.moveDirectory(to: directory)
         return directory
     }
 
     /// アプリの設定の保存先。CLI (MCP・フック) も同じ上限を使うためにここから読む。
-    public static let defaultsDomain = "com.aiclip.app"
+    public static let defaultsDomain = "com.clipstash.app"
 
-    /// アプリと CLI で共有する設定。アプリに同梱された aiclip はアプリと同じバンドル ID になり、
+    /// アプリと CLI で共有する設定。アプリに同梱された clipstash はアプリと同じバンドル ID になり、
     /// 自分のバンドル ID は suiteName に使えないので、その時は standard を使う。
     public static var sharedDefaults: UserDefaults {
         Bundle.main.bundleIdentifier == defaultsDomain ? .standard : UserDefaults(suiteName: defaultsDomain) ?? .standard

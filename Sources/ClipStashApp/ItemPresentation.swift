@@ -104,7 +104,7 @@ private func ago(_ s: TimeInterval) -> String {
 }
 
 /// アプリ自身が書き込んだことを示す型。監視はこれが付いたコピーを記録しない。
-let internalPasteboardType = NSPasteboard.PasteboardType("com.aiclip.internal")
+let internalPasteboardType = NSPasteboard.PasteboardType("com.clipstash.internal")
 
 func copyToPasteboard(_ text: String) {
     let pb = NSPasteboard.general

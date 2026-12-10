@@ -55,7 +55,7 @@ struct OnboardingView: View {
             Text("アクセシビリティを許可してください").font(.title2.weight(.semibold))
             Text("選んだ項目を元のアプリに貼り付ける（⌘V を代わりに押す）ことと、文字入力位置のそばにポップアップを出すことに使います。")
                 .fixedSize(horizontal: false, vertical: true)
-            Text("「システム設定 → プライバシーとセキュリティ → アクセシビリティ」で aiclip をオンにしてください。")
+            Text("「システム設定 → プライバシーとセキュリティ → アクセシビリティ」で ClipStash をオンにしてください。")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("システム設定を開く") {
