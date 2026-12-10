@@ -8,6 +8,8 @@ A macOS app that keeps the things you need to take out of an AI conversation —
 - Things you copy yourself with ⌘C are recorded too, with the name of the app (password managers and secrets are excluded)
 - ⌥V shows the list next to the text cursor; only the selected row expands to show its content. Enter pastes it into the app you were using
 
+<img src="docs/images/picker-en.png" width="560" alt="The ⌥V popup: one-sentence descriptions, with the selected row showing its content">
+
 ## Install
 
 Requires macOS 13 or later (Apple silicon and Intel).
@@ -20,6 +22,8 @@ Requires macOS 13 or later (Apple silicon and Intel).
    - **From Terminal**: `xattr -dr com.apple.quarantine "/Applications/aiclip.app"`
 
 On first launch, a setup window walks you through allowing Accessibility, choosing a shortcut, and connecting your AI tools. You can change these later from the menu bar icon → "Settings…".
+
+<img src="docs/images/onboarding-en.png" width="480" alt="The first step of the setup window: allowing Accessibility">
 
 ### Updates
 
