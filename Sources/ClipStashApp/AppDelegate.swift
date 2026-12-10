@@ -17,6 +17,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var windows: [String: NSWindow] = [:]
     var subscriptions: Set<AnyCancellable> = []
     var notifyToken: Int32 = 0
+    /// 保存期間を過ぎたものを消す。削除は追加の時にも走るが、何もコピーしない間も手でコピーしたものを残さないように
+    var pruneTimer: Timer?
     /// 自動更新。Info.plist に SUFeedURL がある時 (bundle.sh で組み立てたアプリ) だけ動かす
     let updater = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
     var canUpdate: Bool { Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil }
@@ -42,6 +44,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         picker.onSettings = { [weak self] in self?.openSettings() }
         history = HistoryModel(store: store)
         watcher = ClipboardWatcher(store: store, settings: settings)
+        try? store.prune()
+        pruneTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
+            try? self?.store.prune()
+            Store.postChanged()
+        }
 
         if canUpdate { updater.startUpdater() }
         setUpMenu()
@@ -53,8 +60,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .store(in: &subscriptions)
         settings.$appearance.sink { NSApp.appearance = $0.nsAppearance }
             .store(in: &subscriptions)
-        settings.$watchEnabled.sink { [weak self] on in on ? self?.watcher.start() : self?.watcher.stop() }
-            .store(in: &subscriptions)
+        settings.$watchEnabled.sink { [weak self] on in
+            if on {
+                self?.watcher.start()
+            } else {
+                self?.watcher.stop()
+                // 記録しない設定なら、残っている手でコピーしたもの (ピン留め以外) も消す。起動時にも消す
+                try? self?.store.delete(source: .watch)
+            }
+        }
+        .store(in: &subscriptions)
 
         // CLI (MCP・フック) が書き込んだら履歴ウィンドウを更新する
         notify_register_dispatch(Store.changedNotification, &notifyToken, .main) { [weak self] _ in

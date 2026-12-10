@@ -2,7 +2,11 @@ import Foundation
 
 /// 履歴の1項目。MCP・フック・クリップボード監視のどれから来ても同じ形で保存する。
 public struct ClipItem: Codable, Equatable, Identifiable {
-    public enum Source: String, Codable { case mcp, hook, watch, imported }
+    public enum Source: String, Codable {
+        case mcp, hook, watch, imported
+        /// AI の回答から保存したもの。手でコピーしたものは、AI が読める場所 (MCP・CLI) に出さない時にこれで絞る。
+        public static let fromAI: [Source] = [.mcp, .hook]
+    }
     public enum Destination: String, Codable, CaseIterable { case terminal, file, browser, app, chat, other }
     public enum Risk: String, Codable, CaseIterable { case safe, modifies, destructive }
 

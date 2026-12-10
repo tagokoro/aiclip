@@ -101,7 +101,7 @@ public final class MCPServer {
 
     static let listTool: [String: Any] = [
         "name": "list_clipboard",
-        "description": "List recent items in the user's ClipStash history (title and description).",
+        "description": "List recent items saved from AI replies in the user's ClipStash history (title and description).",
         "inputSchema": ["type": "object", "properties": ["limit": ["type": "integer", "default": 10]]],
         "annotations": ["title": "List ClipStash", "readOnlyHint": true],
     ]
@@ -128,8 +128,9 @@ public final class MCPServer {
         return toolResult("Saved \"\(saved.title)\" to ClipStash" + (copied ? " and copied it to the clipboard." : "."))
     }
 
+    /// AI の回答から保存したもの (MCP・フック) だけを返す。手でコピーしたものは題が中身の先頭行なので、AI に渡さない。
     func list(_ args: [String: Any]) throws -> Any {
-        let items = try store.items(limit: args["limit"] as? Int ?? 10)
+        let items = try store.items(limit: args["limit"] as? Int ?? 10, sources: ClipItem.Source.fromAI)
         let text = items.enumerated().map { "\($0.offset + 1). \($0.element.title) — \($0.element.description)" }.joined(separator: "\n")
         return toolResult(text.isEmpty ? "(empty)" : text)
     }

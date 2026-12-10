@@ -45,7 +45,7 @@ final class ClipboardWatcher {
         if let id = front?.bundleIdentifier, settings.excludedApps.contains(id) { return }
         guard let text = pb.string(forType: .string), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               text.count <= ClipboardWatcher.maxLength,
-              !Detect.looksSecret(text) else { return } // API キーなどは手でコピーしても履歴に残さない
+              !Detect.looksSecret(text) else { return } // よくある形の API キーなどは手でコピーしても残さない (すべては見分けられない)
         _ = try? store.add(Describe.copiedItem(text, app: front?.localizedName ?? ""))
     }
 }

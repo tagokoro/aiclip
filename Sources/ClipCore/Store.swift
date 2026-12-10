@@ -37,6 +37,10 @@ public final class Store {
     public var maxItems = 500
     /// この日数より古いものを消す。0 なら期限なし。ピン留めは消さない。
     public var retentionDays = 0
+    /// 手でコピーしたもの (watch) は、この時間より古ければ消す。0 なら retentionDays に従う。ピン留めは消さない。
+    /// パスワードや私的な文面が入りうるうえ、AI ツールがファイルを読めば中身を読めるので、短く残す。
+    public var watchRetentionHours = 0
+    public static let defaultWatchRetentionHours = 24
     private var db: OpaquePointer?
     /// 1つの接続を複数スレッドで使うと、トランザクションが重なって失敗する。接続ごとに直列化する。
     private let lock = NSRecursiveLock()
@@ -55,6 +59,8 @@ public final class Store {
         let defaults = Store.sharedDefaults
         if defaults.integer(forKey: "maxItems") > 0 { maxItems = defaults.integer(forKey: "maxItems") }
         retentionDays = defaults.integer(forKey: "retentionDays")
+        // CLI はアプリの既定値 (register) を持たないので、未設定ならここで既定値にする
+        watchRetentionHours = defaults.object(forKey: "watchRetentionHours") as? Int ?? Store.defaultWatchRetentionHours
     }
 
     deinit { sqlite3_close(db) }
@@ -161,11 +167,21 @@ public final class Store {
         Store.postChanged()
     }
 
+    /// ある経路で保存したものを消す。ピン留めは残す。手でコピーしたものの記録を止めた時に使う。
+    public func delete(source: ClipItem.Source) throws {
+        try run("DELETE FROM items WHERE pinned = 0 AND source = ?", [source.rawValue])
+        Store.postChanged()
+    }
+
     /// 上限を超えたものと、保存期間を過ぎたものを消す。ピン留めは残す。
     public func prune() throws {
         if retentionDays > 0 {
             let cutoff = Date().addingTimeInterval(-Double(retentionDays) * 86400).timeIntervalSince1970
             try run("DELETE FROM items WHERE pinned = 0 AND created_at < ?", [cutoff])
+        }
+        if watchRetentionHours > 0 {
+            let cutoff = Date().addingTimeInterval(-Double(watchRetentionHours) * 3600).timeIntervalSince1970
+            try run("DELETE FROM items WHERE pinned = 0 AND source = ? AND created_at < ?", [ClipItem.Source.watch.rawValue, cutoff])
         }
         try run("""
         DELETE FROM items WHERE pinned = 0 AND id IN (

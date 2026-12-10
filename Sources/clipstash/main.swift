@@ -7,7 +7,7 @@ clipstash — AI の回答から持ち出すものを履歴に溜めるアプリ
   clipstash mcp                  MCP サーバー (stdio) として動く
   clipstash hook claude-code     Claude Code の Stop フックとして動く (標準入力にフックの JSON)
   clipstash hook session-start   Claude Code の SessionStart フックとして、保存の基準の要約を出す
-  clipstash list [検索語]         履歴を一覧表示
+  clipstash list [検索語]         AI が保存した履歴を一覧表示 (手でコピーしたものは出さない)
   clipstash show <番号>           説明と中身を表示 (1 が最新)
   clipstash copy <番号>           クリップボードにコピー
   clipstash import-legacy [path] 試作版の history.jsonl を取り込む (既定は試作版の保存先)
@@ -34,8 +34,9 @@ func openStore() -> Store {
     do { return try Store() } catch { fail("履歴を開けませんでした: \(error)") }
 }
 
+/// AI が保存したものだけを出す。この CLI は AI ツールからも実行できるので、手でコピーしたものは見せない。
 func pick(_ store: Store, _ arg: String?) -> ClipItem {
-    let items = (try? store.items()) ?? []
+    let items = (try? store.items(sources: ClipItem.Source.fromAI)) ?? []
     guard let n = arg.flatMap(Int.init), (1...items.count).contains(n) else {
         fail("番号は 1〜\(items.count) で指定してください")
     }
@@ -84,7 +85,8 @@ case "hook":
         runHook()
     }
 case "list", nil:
-    let items = (try? openStore().items(search: args.dropFirst().joined(separator: " "), limit: 30)) ?? []
+    let items = (try? openStore().items(search: args.dropFirst().joined(separator: " "), limit: 30,
+                                        sources: ClipItem.Source.fromAI)) ?? []
     for (i, it) in items.enumerated() {
         print(String(format: "%3d %@ [%@] %@", i + 1, it.pinned ? "★" : " ", it.language.isEmpty ? it.kind : it.language, it.title))
         if !it.description.isEmpty { print("       " + Text.truncate(it.description, 100)) }

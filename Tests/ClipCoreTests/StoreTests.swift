@@ -133,6 +133,31 @@ final class StoreRetentionTests: XCTestCase {
         XCTAssertEqual(Set(try store.items().map(\.content)), ["old pinned", "new"])
     }
 
+    func testWatchRetentionDeletesOnlyOldHandCopies() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("clipstash-ret-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = try Store(directory: dir, readSettings: false)
+        store.watchRetentionHours = 24
+        let old = Date().addingTimeInterval(-25 * 3600)
+        try store.add(ClipItem(content: "old copy", source: .watch, createdAt: old))
+        try store.add(ClipItem(content: "old pinned copy", source: .watch, pinned: true, createdAt: old))
+        try store.add(ClipItem(content: "old from AI", source: .mcp, createdAt: old))
+        try store.add(ClipItem(content: "old from hook", source: .hook, createdAt: old))
+        try store.add(ClipItem(content: "new copy", source: .watch))
+        XCTAssertEqual(Set(try store.items().map(\.content)), ["old pinned copy", "old from AI", "old from hook", "new copy"])
+    }
+
+    func testDeleteBySourceKeepsPinnedAndOtherSources() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("clipstash-del-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = try Store(directory: dir, readSettings: false)
+        try store.add(ClipItem(content: "copy", source: .watch))
+        try store.add(ClipItem(content: "pinned copy", source: .watch, pinned: true))
+        try store.add(ClipItem(content: "from AI", source: .mcp))
+        try store.delete(source: .watch)
+        XCTAssertEqual(Set(try store.items().map(\.content)), ["pinned copy", "from AI"])
+    }
+
     func testDescribeCopied() {
         XCTAssertEqual(Describe.copied("https://example.com/a", app: "Safari"), "Safari でコピーした URL")
         XCTAssertEqual(Describe.copied("git status", app: "Terminal"), "Terminal でコピーしたコマンド（1行）")

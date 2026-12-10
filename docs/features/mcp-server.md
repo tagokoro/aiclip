@@ -18,7 +18,7 @@ The entry point AI tools use to save into the history. An AI tool launches `clip
 | Tool | What it does |
 |---|---|
 | `save_to_clipboard` | Saves one item. With `copy_now: true` it also goes on the system clipboard |
-| `list_clipboard` | Returns titles and descriptions of recent items (read-only) |
+| `list_clipboard` | Returns titles and descriptions of recent items saved from AI replies (read-only) |
 
 `save_to_clipboard` input:
 
@@ -48,6 +48,7 @@ The entry point AI tools use to save into the history. An AI tool launches `clip
 - **No official Swift SDK**: it needs Swift 6.1+. Only `initialize`, `ping`, `tools/list`, and `tools/call` are used, so our own implementation stays small.
 - **The full rules go in `instructions`**: every MCP client reads them. The tool description also always states when to call the tool, because the tool list is sent to the AI every time and so reaches clients that ignore `instructions`.
 - **`copy_now` defaults to false**: so the user's clipboard isn't overwritten every time the AI saves something.
+- **`list_clipboard` returns only items from AI replies** (source `mcp` or `hook`): things the user copied by hand have the first line of their content as the title, which may hold a password or a private message, and anything returned here is sent to the AI provider. Items imported from the prototype are left out too, since they can include hand-copied ones.
 
 ## Code
 
@@ -57,4 +58,4 @@ The entry point AI tools use to save into the history. An AI tool launches `clip
 
 ## Tests
 
-- `Tests/ClipCoreTests/MCPServerTests.swift`: the `initialize` response, the tool list, saving, refusing secrets, cutting descriptions to one sentence
+- `Tests/ClipCoreTests/MCPServerTests.swift`: the `initialize` response, the tool list, saving, refusing secrets, cutting descriptions to one sentence, `list_clipboard` leaving out hand-copied items

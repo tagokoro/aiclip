@@ -19,6 +19,7 @@ final class AppSettings: ObservableObject {
     @Published var excludedApps: [String] { didSet { defaults.set(excludedApps, forKey: "excludedApps") } }
     @Published var maxItems: Int { didSet { defaults.set(maxItems, forKey: "maxItems") } }
     @Published var retentionDays: Int { didSet { defaults.set(retentionDays, forKey: "retentionDays") } }
+    @Published var watchRetentionHours: Int { didSet { defaults.set(watchRetentionHours, forKey: "watchRetentionHours") } }
     @Published var onboarded: Bool { didSet { defaults.set(onboarded, forKey: "onboarded") } }
 
     // ポップアップの表示
@@ -27,26 +28,25 @@ final class AppSettings: ObservableObject {
     @Published var listInfo: ListInfo { didSet { defaults.set(listInfo.rawValue, forKey: "listInfo") } }
     @Published var appearance: Appearance { didSet { defaults.set(appearance.rawValue, forKey: "appearance") } }
     @Published var pickerPosition: PickerPosition { didSet { defaults.set(pickerPosition.rawValue, forKey: "pickerPosition") } }
-    @Published var pickerOnlyAI: Bool { didSet { defaults.set(pickerOnlyAI, forKey: "pickerOnlyAI") } }
 
     init() {
         defaults = Store.sharedDefaults
         PreviousName.copyDefaults(into: defaults)
         defaults.register(defaults: ["watchEnabled": true, "maxItems": 500, "retentionDays": 0,
+                                     "watchRetentionHours": Store.defaultWatchRetentionHours,
                                      "excludedApps": AppSettings.defaultExcludedApps, "pickerLimit": 100])
         hotkey = (defaults.data(forKey: "hotkey")).flatMap { try? JSONDecoder().decode(KeyCombo.self, from: $0) } ?? .default
         watchEnabled = defaults.bool(forKey: "watchEnabled")
         excludedApps = defaults.stringArray(forKey: "excludedApps") ?? AppSettings.defaultExcludedApps
         maxItems = defaults.integer(forKey: "maxItems")
         retentionDays = defaults.integer(forKey: "retentionDays")
+        watchRetentionHours = defaults.integer(forKey: "watchRetentionHours")
         onboarded = defaults.bool(forKey: "onboarded")
         pickerLimit = defaults.integer(forKey: "pickerLimit")
         density = defaults.string(forKey: "density").flatMap(RowDensity.init) ?? .standard
         listInfo = defaults.string(forKey: "listInfo").flatMap(ListInfo.init) ?? .kind
         appearance = defaults.string(forKey: "appearance").flatMap(Appearance.init) ?? .system
-        pickerPosition = defaults.string(forKey: "pickerPosition").flatMap(PickerPosition.init) ?? .caret
-        pickerOnlyAI = defaults.bool(forKey: "pickerOnlyAI")
-    }
+        pickerPosition = defaults.string(forKey: "pickerPosition").flatMap(PickerPosition.init) ?? .caret    }
 
     private func save<T: Encodable>(_ value: T, _ key: String) {
         defaults.set(try? JSONEncoder().encode(value), forKey: key)
