@@ -84,9 +84,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: - メニューバー
 
+    /// メニューバーのアイコン。bundle.sh がアプリに入れた MenuBarIcon.png (テンプレート画像、@2x も) を使い、
+    /// なければ (swift run の時など) システムの記号にする。
+    static var menuBarIcon: NSImage? {
+        if let image = Bundle.main.image(forResource: "MenuBarIcon") {
+            image.size = NSSize(width: 18, height: 18)
+            image.isTemplate = true
+            image.accessibilityDescription = "ClipStash"
+            return image
+        }
+        return NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "ClipStash")
+    }
+
     func setUpMenu() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "ClipStash")
+        statusItem.button?.image = AppDelegate.menuBarIcon
         let menu = NSMenu()
         hotkeyMenuItem = menu.addItem(withTitle: String(localized: "履歴を開く"), action: #selector(openPicker), keyEquivalent: "")
         menu.addItem(withTitle: String(localized: "履歴ウィンドウ…"), action: #selector(openHistory), keyEquivalent: "")

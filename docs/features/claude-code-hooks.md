@@ -53,7 +53,7 @@ When unsure, it doesn't save (precision first).
 
 - **Do nothing in turns where the AI saved**: the AI's choice takes context into account, and this avoids saving twice.
 - **Never save the whole reply**: it would fill the history with noise.
-- **Look at inline code too**: real replies often hand things off inside a sentence ("run `aws configure` in another terminal") rather than in a code block.
+- **Look at inline code too**: real replies often hand things off inside a sentence ("this needs your password, so run `sudo chown -R $(whoami) /opt/homebrew`") rather than in a code block.
 
 ## Code
 

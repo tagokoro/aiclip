@@ -59,7 +59,7 @@ VERSION=0.2.0 scripts/release.sh --publish  # GitHub Release も作る
 
 | スクリプト | 内容 |
 |---|---|
-| `scripts/bundle.sh` | `build/ClipStash.app` を組み立てて署名する（universal、Sparkle と CLI の clipstash を同梱、翻訳の表を作る） |
+| `scripts/bundle.sh` | `build/ClipStash.app` を組み立てて署名する（universal、Sparkle と CLI の clipstash とアイコンを同梱、翻訳の表を作る） |
 | `scripts/make-dmg.sh` | `build/ClipStash-<版>.dmg` を作る（`hdiutil`） |
 | `scripts/release.sh` | DMG と appcast を作り、`--publish` で GitHub Release に添付する |
 | `scripts/make-signing-keys.sh` | 証明書と Sparkle の鍵を作る |

@@ -1,4 +1,4 @@
-# ClipStash
+<h1 align="center"><img src="docs/images/logo.png" width="360" alt="ClipStash"></h1>
 
 English | [日本語](README.ja.md)
 

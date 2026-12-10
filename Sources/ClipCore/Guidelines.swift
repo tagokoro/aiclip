@@ -7,7 +7,7 @@ public enum Guidelines {
 
     RULE: whenever your reply asks the user to run, paste, enter, open, or send something THEMSELVES, call
     save_to_clipboard for it before you finish the reply. This applies to inline code in a sentence
-    ("run `aws configure` in another terminal") exactly as to code blocks.
+    ("this needs your password, so run `sudo chown -R $(whoami) /opt/homebrew`") exactly as to code blocks.
 
     The user browses saved items in a picker that shows each item's description, then pastes.
     Save only what the user will carry OUT of this conversation by hand. You can edit files and run commands
