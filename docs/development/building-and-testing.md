@@ -74,19 +74,3 @@ screencapture -o -l <window number> docs/images/picker-en.png
 ```
 
 The popup closes when it loses focus, so capture it as soon as it appears. For English, launch with `-AppleLanguages '(en)'`.
-
-## Icon and logo
-
-The source artwork is the SVG files in `Resources/brand/`.
-
-| Source | Exported file | Used for |
-|---|---|---|
-| `icon.svg` | `Resources/AppIcon.icns` | The app icon |
-| `menubar.svg` | `Resources/MenuBarIcon.png`, `@2x` | The menu bar icon (a template image: the cards from `icon.svg` in one color, with the clip and lines cut out) |
-| `logo.svg` | `docs/images/logo.png` | The README heading (icon + name) |
-
-The exported files are committed, and `bundle.sh` puts them into the app; CI doesn't generate them. When you change an SVG, export again (with `rsvg-convert` or similar) following these rules:
-
-- The app icon has the rounded plate at 824 of 1024 pixels, following the macOS icon grid, and every size from 16 to 1024 goes into the `.icns` with `iconutil`.
-- The menu bar icon is a PNG at 18 px and 36 px (`@2x`). As a PDF, macOS can't draw the masks rsvg writes, and nothing shows.
-- The README logo is a PNG because SVG text is drawn with the viewer's fonts and looks different outside macOS.

@@ -22,7 +22,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Framewor
 cp "$BIN/ClipStashApp" "$APP/Contents/MacOS/ClipStashApp"
 cp "$BIN/clipstash" "$APP/Contents/MacOS/clipstash"
 ditto "$BIN/Frameworks/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
-# アイコンは Resources/brand の SVG から書き出したもの (docs/development/building-and-testing.md)
+# アイコンは Resources/brand の SVG から書き出したもの
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp Resources/MenuBarIcon.png Resources/MenuBarIcon@2x.png "$APP/Contents/Resources/"
 # 画面の文字列。英語は訳から作る。日本語は原文 (キー) をそのまま値にした表を作る。

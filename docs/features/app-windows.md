@@ -8,7 +8,7 @@ The menu bar app's windows other than the popup. For the popup, see [Picker](pic
 
 The app has no Dock icon (`LSUIElement`). The menu bar icon opens: the history popup, the history window, settings, check for updates, redo setup, and quit.
 
-The menu bar icon is a template image (`MenuBarIcon.png`), so macOS draws it black or white to match the menu bar. When it's missing (for example under `swift run`), a system symbol is used. See [Building and testing](../development/building-and-testing.md#icon-and-logo) for how it's made.
+The menu bar icon is a template image (`MenuBarIcon.png`), so macOS draws it black or white to match the menu bar. When it's missing (for example under `swift run`), a system symbol is used.
 
 Opening the app again while it runs shows settings, so the user can tell it opened even when the menu bar icon is hidden behind the notch.
 
