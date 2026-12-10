@@ -74,3 +74,21 @@ screencapture -o -l <ウィンドウ番号> docs/images/picker-ja.png
 ```
 
 ポップアップは前面から外れると閉じるので、出たらすぐ撮ります。英語版は `-AppleLanguages '(en)'` を付けて起動します。
+
+## アイコンとロゴ
+
+元の絵は `Resources/brand/` の SVG です。
+
+| ファイル | 使う所 |
+|---|---|
+| `icon.svg` | アプリのアイコン |
+| `logo.svg` | README の見出し（アイコン＋文字） |
+| `menubar.svg` | メニューバーのアイコン（テンプレート画像。`icon.svg` のカードだけを1色で描き、留め具と行を抜いたもの） |
+| `wordmark.svg` | 文字だけのロゴ（今は使っていない） |
+| `icon-mono.svg` | アイコンの暗い単色版（今は使っていない） |
+
+SVG を変えたら `scripts/make-icon.sh` を実行し、書き出した `Resources/AppIcon.icns`、`Resources/MenuBarIcon.png`（と `@2x`）、`docs/images/logo.png` もコミットします。`rsvg-convert` と `magick` が要ります（`brew install librsvg imagemagick`）。CI では作らず、`bundle.sh` はコミット済みのものをアプリに入れます。
+
+- アイコンは、macOS のアイコンの決まりに合わせて、角丸の板を 1024 の中の 824 の大きさにして書き出します。
+- メニューバーのアイコンは PNG にします。PDF にすると、rsvg が書くマスクを macOS が描けず、何も出ないためです。
+- README のロゴは PNG にします。SVG の文字は見る人の端末のフォントで描かれ、Mac 以外では形が変わるためです。

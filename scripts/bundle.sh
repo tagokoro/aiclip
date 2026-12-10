@@ -22,6 +22,9 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Framewor
 cp "$BIN/ClipStashApp" "$APP/Contents/MacOS/ClipStashApp"
 cp "$BIN/clipstash" "$APP/Contents/MacOS/clipstash"
 ditto "$BIN/Frameworks/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
+# アイコンは scripts/make-icon.sh で Resources/brand/icon.svg から作ったもの
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+cp Resources/MenuBarIcon.png Resources/MenuBarIcon@2x.png "$APP/Contents/Resources/"
 # 画面の文字列。英語は訳から作る。日本語は原文 (キー) をそのまま値にした表を作る。
 # 日本語の表に無い文字列は開発言語 (英語) の表から引かれてしまうので、全部の文字列を入れておく
 xcrun xcstringstool compile Resources/Localizable.xcstrings -o "$APP/Contents/Resources"
@@ -40,6 +43,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>ja</string></array>
   <key>CFBundleExecutable</key><string>ClipStashApp</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>

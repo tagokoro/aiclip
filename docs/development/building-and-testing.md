@@ -74,3 +74,21 @@ screencapture -o -l <window number> docs/images/picker-en.png
 ```
 
 The popup closes when it loses focus, so capture it as soon as it appears. For English, launch with `-AppleLanguages '(en)'`.
+
+## Icon and logo
+
+The source artwork is the SVG files in `Resources/brand/`.
+
+| File | Used for |
+|---|---|
+| `icon.svg` | The app icon |
+| `logo.svg` | The README heading (icon + name) |
+| `menubar.svg` | The menu bar icon (a template image: the cards from `icon.svg` in one color, with the clip and lines cut out) |
+| `wordmark.svg` | The name alone (not used yet) |
+| `icon-mono.svg` | A dark single-color version of the icon (not used yet) |
+
+After changing an SVG, run `scripts/make-icon.sh` and commit the generated `Resources/AppIcon.icns`, `Resources/MenuBarIcon.png` (and `@2x`), and `docs/images/logo.png` too. It needs `rsvg-convert` and `magick` (`brew install librsvg imagemagick`). CI doesn't generate them; `bundle.sh` puts the committed files into the app.
+
+- The icon is exported with the rounded plate at 824 of 1024 pixels, following the macOS icon grid.
+- The menu bar icon is a PNG: as a PDF, macOS can't draw the masks rsvg writes, and nothing shows.
+- The README logo is a PNG because SVG text is drawn with the viewer's fonts and looks different outside macOS.

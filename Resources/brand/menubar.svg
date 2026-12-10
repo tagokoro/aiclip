@@ -1,0 +1,25 @@
+<!-- メニューバー用のテンプレート画像。icon.svg のカードだけを1色で描き、留め具と行は抜いてある。
+     macOS は形の濃さ (アルファ) だけを使い、メニューバーの明るさに合わせて黒か白で描く -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="84 100 344 344" width="344" height="344">
+  <defs>
+    <mask id="cutouts">
+      <rect x="84" y="100" width="344" height="344" fill="#FFFFFF" />
+      <!-- 留め具の周りの隙間と、中の穴 -->
+      <rect x="184" y="144" width="144" height="68" rx="34" fill="#000000" />
+      <!-- 行 -->
+      <rect x="148" y="246" width="140" height="24" rx="12" fill="#000000" />
+      <rect x="148" y="292" width="216" height="24" rx="12" fill="#000000" />
+      <rect x="148" y="338" width="168" height="24" rx="12" fill="#000000" />
+    </mask>
+    <mask id="clip-hole">
+      <rect x="84" y="100" width="344" height="344" fill="#FFFFFF" />
+      <rect x="224" y="166" width="64" height="24" rx="12" fill="#000000" />
+    </mask>
+  </defs>
+  <g mask="url(#cutouts)">
+    <rect x="136" y="112" width="240" height="256" rx="28" fill="#000000" fill-opacity="0.35" />
+    <rect x="116" y="144" width="280" height="248" rx="28" fill="#000000" fill-opacity="0.6" />
+    <rect x="96" y="180" width="320" height="252" rx="32" fill="#000000" />
+  </g>
+  <rect x="196" y="156" width="120" height="44" rx="22" fill="#000000" mask="url(#clip-hole)" />
+</svg>

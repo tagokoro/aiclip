@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 100" width="420" height="100">
+  <defs>
+    <linearGradient id="grad-cyber" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="50%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+    <filter id="soft-glow" x="-10%" y="-20%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#06B6D4" flood-opacity="0.28" />
+    </filter>
+    <style>
+      .word {
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+        font-size: 70px;
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        fill: url(#grad-cyber);
+      }
+    </style>
+  </defs>
+  <text x="210" y="74" text-anchor="middle" class="word" filter="url(#soft-glow)">ClipStash</text>
+</svg>
