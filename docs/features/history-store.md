@@ -47,7 +47,7 @@ If the same content (same hash) already exists, it is moved to the top instead o
 ### Limits and retention
 
 - On each add, items over the count limit (default 500) or older than the retention period (default: forever) are deleted. Pinned items are never deleted and don't count toward the limit.
-- Hand copies (`source: watch`) have their own, shorter retention period (`watchRetentionHours`, default 24 hours; 0 means the same as the overall period). They can hold passwords or private text, and AI tools that read files can read the history.
+- Hand copies (`source: watch`) have their own, shorter retention period (`watchRetentionHours`, default 24 hours; 0 means the same as the overall period). Hand copies are usually pasted right away, so they don't need to stay as long as what the AI saved.
 - The app also deletes expired items at launch and every hour, so hand copies don't stay while nothing new is added.
 - The limits live in the app's settings (UserDefaults domain `com.clipstash.app`), and the CLI reads the same values. `Store(readSettings: false)` skips them (for tests).
 

@@ -120,8 +120,8 @@ struct PrivacySettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Toggle("手でコピーしたものも履歴に入れる（非推奨）", isOn: $settings.watchEnabled)
-            Text("コピーした API キーやパスワード、個人情報もそのまま記録します。履歴はこの Mac に暗号化せずに保存され、Claude Code のようにファイルを読める AI ツールからは読めてしまいます。オフにすると、記録済みのもの（ピン留め以外）もすぐに消します。")
+            Toggle("手でコピーしたものも履歴に入れる", isOn: $settings.watchEnabled)
+            Text("手でコピーしたものも、コピー元のアプリ名付きでポップアップから貼れるようにします。オフにすると、記録済みのもの（ピン留め以外）もすぐに消します。")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Divider()
             // 除外するアプリは、記録している時だけ意味がある
@@ -188,7 +188,6 @@ struct HistorySettings: View {
                 Text("7 日").tag(168)
                 Text("上の期間に合わせる").tag(0)
             }
-            Text("パスワードなどが入りうるので、短めがおすすめです。").font(.caption).foregroundStyle(.secondary)
             Text("ピン留めした項目は、件数や期間を超えても消えません。").font(.caption).foregroundStyle(.secondary)
             Button("履歴をすべて削除…", role: .destructive) { confirmDelete = true }
         }

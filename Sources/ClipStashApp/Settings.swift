@@ -32,8 +32,7 @@ final class AppSettings: ObservableObject {
     init() {
         defaults = Store.sharedDefaults
         PreviousName.copyDefaults(into: defaults)
-        // 手でコピーしたものの記録は非推奨なので、既定はオフ
-        defaults.register(defaults: ["watchEnabled": false, "maxItems": 500, "retentionDays": 0,
+        defaults.register(defaults: ["watchEnabled": true, "maxItems": 500, "retentionDays": 0,
                                      "watchRetentionHours": Store.defaultWatchRetentionHours,
                                      "excludedApps": AppSettings.defaultExcludedApps, "pickerLimit": 100])
         hotkey = (defaults.data(forKey: "hotkey")).flatMap { try? JSONDecoder().decode(KeyCombo.self, from: $0) } ?? .default

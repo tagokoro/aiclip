@@ -38,7 +38,7 @@ public final class Store {
     /// この日数より古いものを消す。0 なら期限なし。ピン留めは消さない。
     public var retentionDays = 0
     /// 手でコピーしたもの (watch) は、この時間より古ければ消す。0 なら retentionDays に従う。ピン留めは消さない。
-    /// パスワードや私的な文面が入りうるうえ、AI ツールがファイルを読めば中身を読めるので、短く残す。
+    /// 手でコピーしたものはその場で貼るものが多いので、AI が保存したものより短く残す。
     public var watchRetentionHours = 0
     public static let defaultWatchRetentionHours = 24
     private var db: OpaquePointer?

@@ -5,7 +5,7 @@ English | [日本語](README.ja.md)
 A macOS app that keeps the things you need to take out of an AI conversation — commands to run yourself, settings to paste into another app, messages to send — in a history with **a one-sentence description** each. Press ⌥V where you want to paste, pick one, and it's pasted.
 
 - AI tools (Claude Code, Claude Desktop, Cursor, VS Code) save items over MCP with a description, a destination, and a risk level
-- If you turn it on, things you copy yourself with ⌘C are recorded too, with the name of the app (except copies password managers mark as private). It's off by default and not recommended; see [Privacy](#privacy)
+- Things you copy yourself with ⌘C are recorded too, with the name of the app (except copies password managers mark as private). You can turn this off in Settings → Privacy
 - ⌥V shows the list next to the text cursor; only the selected row expands to show its content. Enter pastes it into the app you were using
 
 <img src="docs/images/picker-en.png" width="560" alt="The ⌥V popup: one-sentence descriptions, with the selected row showing its content">
@@ -34,7 +34,7 @@ The app checks for new versions automatically ([Sparkle](https://sparkle-project
 - Your history is stored only on your Mac, in `~/Library/Application Support/ClipStash/history.sqlite`.
 - No usage data is sent anywhere. The only network access is fetching appcast.xml from GitHub to check for updates.
 - When recording what you copy yourself is on, everything you copy is recorded as is, API keys and passwords included, except copies that password managers mark as private and copies from excluded apps (Settings → Privacy).
-- The history is not encrypted. AI tools that can read files on your Mac (Claude Code and the like) can read it. That's why recording what you copy yourself is off by default and not recommended (Settings → Privacy; turning it off again deletes what was recorded). If you turn it on, those items are deleted after 1 day by default (Settings → History), and they are never returned to AI tools through MCP or the `clipstash` command.
+- Like other clipboard managers, the history is not encrypted, so apps and AI tools that can read files on your Mac can read it. Things you copy yourself are deleted after 1 day by default (Settings → History), all at once when you turn recording off, and they are never returned to AI tools through MCP or the `clipstash` command.
 
 ## The clipstash command
 

@@ -24,7 +24,7 @@ Opened from the popup's gear button, ⌘,, or the menu.
 |---|---|
 | General | Hotkey, launch at login (`SMAppService`) |
 | Display | Number of items in the popup, what a row shows, density, appearance, position |
-| Privacy | Also record things you copy yourself (labeled not recommended; turning it off deletes recorded ones, see [Clipboard watcher](clipboard-watcher.md)), apps not to record (only usable while recording) |
+| Privacy | Also record things you copy yourself (turning it off deletes recorded ones, see [Clipboard watcher](clipboard-watcher.md)), apps not to record (only usable while recording) |
 | History | How many items and how long to keep them, how long to keep hand copies (default 1 day), deleting history (optionally keeping pinned items) |
 | Integrations | Connect or disconnect each AI tool ([Integrations](integrations.md)) |
 | Updates | Check automatically, install automatically, check now |
