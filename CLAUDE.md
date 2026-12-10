@@ -1,39 +1,36 @@
 # ClipStash
 
-AI の回答から「ユーザーが手で持ち出すもの」を一文の説明付きで履歴に溜め、⌥V のポップアップで選んで貼る macOS アプリ。無料・オープンソースで一般配布する。
+A macOS app that keeps what the user will carry out of an AI's reply by hand (commands to run, values to paste, text to send) in a history with a one-sentence description each, and pastes it from a ⌥V popup. Free and open source.
 
-- 計画（承認済み）: `docs/plan.md`
-- 進み具合と次の作業: `docs/HANDOFF.md`（作業を始める前に読む）
+## Read first
 
-## 方針（ユーザーと決めたこと）
+- `docs/README.md`: index of the developer docs
+- `docs/architecture.md`: components, data flow, major design decisions
+- `docs/features/`: one design document per feature
+- `docs/development/`: building and testing, evaluation, localization, releasing, documentation rules
 
-- macOS のみ。最初は Apple の署名なしの DMG で配り、自己署名の証明書で毎回同じように署名して、更新でアクセシビリティの許可が外れないようにする。利用者が増えたら Developer ID の署名と公証に切り替える。
-- 連携先は Claude Code（MCP と Stop フック）、Claude Desktop、Cursor、VS Code（いずれも MCP）。
-- AI が保存するのは「会話の外へ、ユーザーが手で持ち出して使うもの」だけ。基準の正本は `docs/saving-rules.md`、AI に渡す英語版は `Sources/ClipCore/Guidelines.swift`（MCP の instructions、ツールの説明、Claude Code の SessionStart フック）。基準を変えたら両方を揃え、`swift test` と `eval/run.sh`（有料、流す前にユーザーに確認）で測る。
-- ユーザーの CLAUDE.md などのルールファイルは書き換えない。
-- 説明（description）は短い一文。長いものは保存時に最初の一文だけ残す（`Text.oneSentence`）。
-- ポップアップは「検索欄 / 概要を1行ずつ / 選んだ行だけ中身が広がる」の形。
-- 呼び出すキーは設定画面で自由に変えられる（初期値 ⌥V）。
-- 名前は `ClipStash`（2026-12-10 に決定）。画面に出る名前・アプリ（`ClipStash.app`）は `ClipStash`、CLI・MCP サーバー名は `clipstash`、バンドル ID は `com.clipstash.app`、環境変数は `CLIPSTASH_*`。「Claude」は入れない（商標）。
-- 以前の名前「aiclip」「Paste Proxy」「AI Clipboard」の保存先・設定・登録名は `Sources/ClipCore/PreviousName.swift` にだけ置き、改名後の初回起動で引き継ぐのに使う。
+If `CLAUDE.local.md` exists, follow it too (personal notes, not in git).
 
-## 構成
+## Rules
 
-- `Sources/ClipCore`: モデル、SQLite ストア（WAL・trigram の全文検索）、判定ロジック（フック）、MCP サーバー、各ツールへの登録
-- `Sources/clipstash`: CLI（`mcp` / `hook claude-code` / `install` / `uninstall` / `status` / `list` など）。アプリに同梱する
-- `Sources/ClipStashApp`: メニューバー常駐アプリ（AppKit ＋ SwiftUI）
-- `Resources/Localizable.xcstrings`: 画面の文字列の英語訳。`scripts/sync-strings.sh` でソースから集める
-- `scripts/bundle.sh`: `build/ClipStash.app` を組み立てる（universal、Sparkle 同梱）。`--install` で `~/Applications` に置く
-- `scripts/make-signing-keys.sh`: 署名の証明書と Sparkle の鍵を `~/.clipstash-signing` に一度だけ作る。`make-dmg.sh` / `release.sh`: DMG と appcast を作る
-- `.github/workflows`: CI（テスト）とリリース（タグ v* で署名して GitHub Release へ）
+- Name: `ClipStash` for the display name and the app (`ClipStash.app`); `clipstash` for the CLI and MCP server name; bundle ID `com.clipstash.app`; env vars `CLIPSTASH_*`. Never put "Claude" in the name (trademark). Previous names live only in `Sources/ClipCore/PreviousName.swift` (`docs/features/migration.md`).
+- The AI saves only what the user carries out of the conversation by hand. The source of truth is `docs/features/saving-rules.md`; the text given to the AI is `Sources/ClipCore/Guidelines.swift`. Change both together, run `swift test`, and measure with `eval/run.sh`.
+- Never edit the user's CLAUDE.md or other rule files from the app.
+- Descriptions are one short sentence (`Text.oneSentence`).
+- Swift 5.10 must keep building. The official MCP Swift SDK (Swift 6.1+) is not used.
+- Test with `swift test`. Hook rules are measured by `Tests/ClipCoreTests/Scenarios/hook.json` (precision ≥ 0.9, recall ≥ 0.8).
+- In tests, point `CLIPSTASH_HOME` at a temporary folder and use `Store(directory:readSettings: false)`. Restore the clipboard if a test uses it. Add `LANG=en_US.UTF-8` when piping Japanese through `pbcopy`.
 
-## 開発の決まりごと
+## Ask the user before
 
-- 手元は Swift 5.10（Xcode 15.4）。MCP の公式 Swift SDK は 6.1 以上が必要なので使わず、自前で実装している。
-- `swift test` で確認する。フックの判定は `Tests/ClipCoreTests/Scenarios/hook.json` のシナリオで測る（precision 0.9 / recall 0.8 以上）。
-- テストで履歴を使う時は `CLIPSTASH_HOME` を一時フォルダにする。`Store(directory:readSettings: false)` で実際のアプリ設定を読まないようにする。
-- pbcopy で日本語を扱う時は `LANG=en_US.UTF-8` を付ける。テストでクリップボードを使ったら元に戻す。
-- ユーザーは画面を使いながら作業しているので、キーやマウスの操作を送る GUI の確認は避ける。見た目は `screencapture -l <ウィンドウ番号>` でウィンドウを指定して撮る。
-- AI ツールの設定ファイルを書き換える操作（`clipstash install` など）は、ユーザーに確認してから行う。
-- リポジトリは GitHub の tagokoro/clipstash（公開。2026-12-10 に tagokoro/aiclip から改名した。同じ日に、コミットの作者のメールアドレスを noreply に書き換えた履歴で作り直した。前のリポジトリは tagokoro/aiclip-old に非公開で残す）。コミットの作者は `168629596+tagokoro@users.noreply.github.com` にする（このリポジトリの git 設定に入れてある）。作り直す前の履歴（`c1e6253` など）から切ったブランチは push しない。コミット・push・公開（public への切り替え）は頼まれてから行う。
-- 会話は日本語。
+- Anything that rewrites AI tool configs (`clipstash install` / `uninstall`, launching the app against the real HOME).
+- Running `eval/run.sh` (it costs API usage).
+- Committing, pushing, tagging, or publishing.
+
+## Documentation
+
+Follow `docs/development/documentation.md`:
+
+- Update the matching document in the same change as the code.
+- Every document in `docs/` has an English `name.md` and a Japanese `name.ja.md`; change both.
+- Progress notes, work logs, and anything about one person's machine go in `local/` or `CLAUDE.local.md` (both gitignored), never in `docs/`.

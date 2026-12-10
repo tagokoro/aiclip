@@ -1,4 +1,4 @@
-/// AI がいつ・何を保存するかの基準。正本は docs/saving-rules.md で、ここはそれを AI 向けに英語で書いたもの。
+/// AI がいつ・何を保存するかの基準。正本は docs/features/saving-rules.md で、ここはそれを AI 向けに英語で書いたもの。
 /// `instructions` は MCP の initialize 応答で、`sessionReminder` は Claude Code の SessionStart フックで渡す。
 /// `toolDescription` はツールの一覧に毎回出るので、いつ呼ぶかのきっかけを必ず書いておく。
 public enum Guidelines {

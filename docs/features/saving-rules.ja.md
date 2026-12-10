@@ -1,6 +1,8 @@
-# 保存の基準（正本）
+[English](saving-rules.md) | 日本語
 
-AI が `save_to_clipboard` で保存する時と、Claude Code の Stop フックが自動で保存する時の基準です。AI に渡す文面は、これを英語にした `Sources/ClipCore/Guidelines.swift` です。基準を変える時は、両方を揃えて直します。
+# 保存の基準
+
+AI が `save_to_clipboard` で保存する時と、Claude Code の Stop フックが自動で保存する時の基準です。これが正本で、AI に渡す文面は `Sources/ClipCore/Guidelines.swift`（英語）です。基準を変える時は両方を揃え、`swift test` と [`eval/run.sh`](../development/evaluation.ja.md) で測ります。
 
 ## 原則
 
@@ -33,23 +35,20 @@ AI 自身が実行・確認すると言っているもの（「こちらで `aws
 ## 保存のしかた
 
 - 1項目は、貼り付け先1つ・操作1つ。同じターミナルで続けて実行するコマンドは1つにまとめ、途中で結果を確かめる必要がある所で分ける。番号付きの手順には `step`（"2/3"）を付ける。
-- システムのクリップボードに入れる（`copy_now`）のは、次にすぐ使う1件だけにする。
+- システムのクリップボードに入れる（`copy_now`）のは、次にすぐ使う1件だけにする。ユーザーのクリップボードを何度も上書きしないため。
 - 置き換える箇所は `<LIKE_THIS>` にし、`placeholders` に並べる。
-- 説明はユーザーの言語で短い一文（日本語で40字程度）にする。長ければ保存時に最初の一文だけ残す。
+- 説明はユーザーの言語で短い一文（日本語で40字程度）にする。長ければ保存時に最初の一文だけ残し、80字で切る（`Text.oneSentence`）。
+- 貼り付け先の詳細は `destination_detail`、置き換える箇所は `placeholders`、影響は `risk` に入れ、説明には書かない。
 - `risk` は、データを消すものや戻しにくいものを `destructive`、変更を伴うものを `modifies`、それ以外を `safe` にする。
 
-## Claude Code の Stop フック（自動保存）
+## 基準を AI に渡す経路
 
-AI が保存し忘れた時の補助で、同じ基準を機械的に当てはめます。迷ったら保存しません（precision 優先）。
+ユーザーの CLAUDE.md などのルールファイルは書き換えません。
 
-- そのターンに AI が MCP で保存していれば、何もしない。
-- **コードブロック**: 直前の段落に依頼の語があるもの、または実行していないシェルのブロックを保存する。例示の語（「例えば」「今の」など）の後のもの、差分、ログは除く。
-- **インラインコード**: 依頼の語があり、AI 自身の動作の語（「こちらで」「確かめます」「I'll」など）がない文の中の、そのまま使えるものだけを保存する。そのまま使えるものとは、コマンド（2語以上で、最初の語がコマンド名らしいもの）、`KEY=VALUE`、URL のこと。先頭の `! ` は外す。
-- どちらの場合も、ファイルに書いた中身・実行済みのコマンド・秘密情報は除く。
-- 説明は依頼の文から作る。保存先は履歴だけで、クリップボードは触らない。
+| 経路 | 届く AI ツール | 中身 |
+|---|---|---|
+| MCP の `initialize` 応答の `instructions` | MCP に対応したすべて | 基準の全文（`Guidelines.instructions`） |
+| ツールの説明 | すべて | いつ呼ぶかのきっかけと要約（`Guidelines.toolDescription`）。ツールの一覧に毎回出る |
+| SessionStart フック | Claude Code | セッションの最初に渡す短い要約（`Guidelines.sessionReminder`） |
 
-判定は `Sources/ClipCore/HookExtractor.swift`、シナリオは `Tests/ClipCoreTests/Scenarios/hook.json` にある。
-
-## Claude Code にルールを渡す方法
-
-ユーザーの CLAUDE.md は書き換えません。連携で Claude Code に接続すると、SessionStart フック（`clipstash hook session-start`）がセッションの最初に短い要約を渡します。Cursor・VS Code・Claude Desktop には、MCP の `instructions` とツールの説明だけで伝えます。
+Stop フックは同じ基準を機械的に当てはめます。詳しくは [Claude Code のフック](claude-code-hooks.ja.md)。
