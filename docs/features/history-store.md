@@ -37,6 +37,7 @@ If the same content (same hash) already exists, it is moved to the top instead o
 
 - A description the AI gave through MCP is never replaced by an automatic one from the hook or watcher
 - An automatic description is replaced by the AI's
+- When the AI saves content that already exists as a hand copy (or a prototype import), the item takes the AI's source (`mcp` or `hook`), even without a description. Otherwise it would stay out of `list_clipboard` and the CLI and be deleted on the hand-copy schedule. An `mcp` item never goes back to `hook` or `watch`
 
 ### Search
 
@@ -49,7 +50,7 @@ If the same content (same hash) already exists, it is moved to the top instead o
 - On each add, items over the count limit (default 500) or older than the retention period (default: forever) are deleted. Pinned items are never deleted and don't count toward the limit.
 - Hand copies (`source: watch`) have their own, shorter retention period (`watchRetentionHours`, default 24 hours; 0 means the same as the overall period). Hand copies are usually pasted right away, so they don't need to stay as long as what the AI saved.
 - The app also deletes expired items at launch and every hour, so hand copies don't stay while nothing new is added.
-- The limits live in the app's settings (UserDefaults domain `com.clipstash.app`), and the CLI reads the same values. `Store(readSettings: false)` skips them (for tests).
+- The limits live in the app's settings (UserDefaults domain `com.clipstash.app`), and the CLI reads the same values. The MCP server runs for hours, so they are read again before each deletion run, picking up changes made in the app. `Store(readSettings: false)` skips them (for tests).
 
 ### Pasted items move up
 
@@ -68,5 +69,5 @@ An item chosen in the popup gets its time set to now, so it moves to the top.
 
 ## Tests
 
-- `Tests/ClipCoreTests/StoreTests.swift`: add and list, duplicates and description priority, limits and retention (keeping pinned items, the shorter period for hand copies), Japanese and short-query search, filtering by source, keeping the search index in sync, concurrent writes from two connections, importing the prototype history
+- `Tests/ClipCoreTests/StoreTests.swift`: add and list, duplicates and description priority, moving a hand copy to the AI's source, limits and retention (keeping pinned items, the shorter period for hand copies), Japanese and short-query search, filtering by source, keeping the search index in sync, concurrent writes from two connections, importing the prototype history
 - `Tests/ClipCoreTests/TextTests.swift`: splitting sentences, cutting to one sentence, guessing the language

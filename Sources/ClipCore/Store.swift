@@ -47,6 +47,7 @@ public final class Store {
 
     /// `readSettings` が false なら、アプリの設定 (上限・保存期間) を読まない。テスト用。
     public init(directory: URL = Store.defaultDirectory, readSettings: Bool = true) throws {
+        readsSettings = readSettings
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         url = directory.appendingPathComponent("history.sqlite")
         guard sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
@@ -55,7 +56,15 @@ public final class Store {
         sqlite3_busy_timeout(db, 5000)
         try exec("PRAGMA journal_mode=WAL")
         try migrate()
-        guard readSettings else { return }
+        loadSettings()
+    }
+
+    /// 設定を読むか。テストでは読まない。
+    private let readsSettings: Bool
+
+    /// アプリの設定 (上限・保存期間) を読む。MCP サーバーは何時間も動くので、消す前にも読み直す。
+    private func loadSettings() {
+        guard readsSettings else { return }
         let defaults = Store.sharedDefaults
         if defaults.integer(forKey: "maxItems") > 0 { maxItems = defaults.integer(forKey: "maxItems") }
         retentionDays = defaults.integer(forKey: "retentionDays")
@@ -127,7 +136,11 @@ public final class Store {
                     existing.risk = item.risk ?? existing.risk
                     existing.placeholders = item.placeholders.isEmpty ? existing.placeholders : item.placeholders
                     existing.step = item.step.isEmpty ? existing.step : item.step
-                    if item.source == .mcp { existing.source = .mcp }
+                }
+                // AI の回答から保存したら、説明の有無にかかわらず AI 側の経路にする。
+                // 手でコピーしたもののままだと、MCP・CLI に出ず、手でコピーしたものの期間で消えてしまう
+                if item.source == .mcp || (item.source == .hook && !ClipItem.Source.fromAI.contains(existing.source)) {
+                    existing.source = item.source
                 }
                 if existing.prompt.isEmpty { existing.prompt = item.prompt }
                 existing.createdAt = item.createdAt
@@ -175,6 +188,7 @@ public final class Store {
 
     /// 上限を超えたものと、保存期間を過ぎたものを消す。ピン留めは残す。
     public func prune() throws {
+        loadSettings()
         if retentionDays > 0 {
             let cutoff = Date().addingTimeInterval(-Double(retentionDays) * 86400).timeIntervalSince1970
             try run("DELETE FROM items WHERE pinned = 0 AND created_at < ?", [cutoff])

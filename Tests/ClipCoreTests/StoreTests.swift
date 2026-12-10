@@ -45,6 +45,23 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(item.destination, .terminal)
     }
 
+    func testSavingFromAIMovesAHandCopyToTheAI() throws {
+        let store = try Store(directory: dir, readSettings: false)
+        try store.add(ClipItem(content: "npm login", description: "Terminal でコピーしたコマンド", source: .watch))
+        try store.add(ClipItem(content: "npm login", description: "ログインする", source: .hook))
+        XCTAssertEqual(try store.items().first?.source, .hook)
+        // 説明のない MCP の保存でも AI 側にする
+        try store.add(ClipItem(content: "kubectl get pods", source: .watch))
+        try store.add(ClipItem(content: "kubectl get pods", source: .mcp))
+        XCTAssertEqual(try store.find(hash: ClipItem.hash(of: "kubectl get pods"))?.source, .mcp)
+        // MCP の保存をフックや手のコピーで下げない
+        try store.add(ClipItem(content: "kubectl get pods", source: .hook))
+        try store.add(ClipItem(content: "kubectl get pods", source: .watch))
+        XCTAssertEqual(try store.find(hash: ClipItem.hash(of: "kubectl get pods"))?.source, .mcp)
+        try store.add(ClipItem(content: "npm login", source: .watch))
+        XCTAssertEqual(try store.find(hash: ClipItem.hash(of: "npm login"))?.source, .hook)
+    }
+
     func testPruneKeepsPinned() throws {
         let store = try Store(directory: dir, readSettings: false)
         store.maxItems = 3

@@ -43,7 +43,7 @@ final class ClipboardWatcher {
         if let types = pb.types, !Set(types).isDisjoint(with: ClipboardWatcher.skippedTypes) { return }
         let front = NSWorkspace.shared.frontmostApplication
         if let id = front?.bundleIdentifier, settings.excludedApps.contains(id) { return }
-        // 秘密情報らしさでは落とさない。記録はユーザーが選んでオンにするもので、`AWS_ACCESS_KEY_ID=…` のように貼りたい値も多いため
+        // 秘密情報らしさでは落とさない。`AWS_ACCESS_KEY_ID=…` のように貼りたい値も多く、形での判定は見落としも多いため
         guard let text = pb.string(forType: .string), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               text.count <= ClipboardWatcher.maxLength else { return }
         _ = try? store.add(Describe.copiedItem(text, app: front?.localizedName ?? ""))
