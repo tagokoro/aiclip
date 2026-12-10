@@ -68,6 +68,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if args.contains("--settings") { openSettings() }
     }
 
+    /// 起動中にもう一度開かれたら設定を出す。メニューバーのアイコンが隠れていても、開いたことがわかるように。
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { openSettings() }
+        return true
+    }
+
     /// アプリに同梱した aiclip。開発中 (swift run) は同じビルドフォルダのものを使う。
     static var aiclipPath: String {
         let bundled = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/aiclip")

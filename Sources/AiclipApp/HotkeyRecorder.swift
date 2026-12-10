@@ -68,6 +68,18 @@ final class HotkeyRecorderView: NSView {
         return true
     }
 
+    /// 記録中のまま画面から外れた時 (オンボーディングで「次へ」を押した時など) は、
+    /// resignFirstResponder が呼ばれないので、ここで呼び出すキーを戻す。
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if newWindow == nil, recording {
+            recording = false
+            clicked = false
+            held = []
+            HotkeyManager.shared.resume()
+        }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
     override func flagsChanged(with event: NSEvent) {
         guard recording else { return super.flagsChanged(with: event) }
         held = event.modifierFlags.intersection(KeyCombo.relevantFlags)
