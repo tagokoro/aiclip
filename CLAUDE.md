@@ -35,5 +35,5 @@ AI の回答から「ユーザーが手で持ち出すもの」を一文の説�
 - pbcopy で日本語を扱う時は `LANG=en_US.UTF-8` を付ける。テストでクリップボードを使ったら元に戻す。
 - ユーザーは画面を使いながら作業しているので、キーやマウスの操作を送る GUI の確認は避ける。見た目は `screencapture -l <ウィンドウ番号>` でウィンドウを指定して撮る。
 - AI ツールの設定ファイルを書き換える操作（`aiclip install` など）は、ユーザーに確認してから行う。
-- リポジトリは GitHub の tagokoro/aiclip（非公開。ai-clipboard → pasteproxy → aiclip と改名）。コミット・push・公開（public への切り替え）は頼まれてから行う。
+- リポジトリは GitHub の tagokoro/aiclip（非公開。2026-12-10 に、コミットの作者のメールアドレスを noreply に書き換えた履歴で作り直した。前のリポジトリは tagokoro/aiclip-old に非公開で残す）。コミットの作者は `168629596+tagokoro@users.noreply.github.com` にする（このリポジトリの git 設定に入れてある）。作り直す前の履歴（`c1e6253` など）から切ったブランチは push しない。コミット・push・公開（public への切り替え）は頼まれてから行う。
 - 会話は日本語。

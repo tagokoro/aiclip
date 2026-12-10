@@ -22,7 +22,7 @@
 - Claude Code には CLAUDE.md を書き換えず、SessionStart フック（`aiclip hook session-start`）で要約を渡す。連携の登録・解除で Stop フックと一緒に入れ外しする。ユーザーの環境にも入っている（改名後の起動で登録し直した時に入った）。
 - AI 側の評価: `eval/run.sh`（40件 × 条件 A・B）。結果は `eval/results/`（git に入れない）。新しい文面で A・B とも precision 0.91 / recall 1.00。誤り2件はどちらも境界の例（テストを書いた後に `npm test` を頼んだ: 評価では Bash を渡していないため。EADDRINUSE の意味を聞かれて、調べるコマンドを付けた）。A と B に差はなかった。前の文面との比較はしない（ユーザーと決めた）。
 - 評価では `AICLIP_NO_COPY` でクリップボードへのコピーを止め、履歴と作業フォルダは使い捨て、ユーザー設定は読まない。
-- git: `main` ブランチ。GitHub の非公開リポジトリ https://github.com/tagokoro/aiclip に push 済み。PR #1（M2〜M4）は 2026-12-09 にマージ済み。リポジトリ名は 2026-12-10 に `tagokoro/aiclip` に変えた（旧 URL は GitHub が転送する）。
+- git: `main` ブランチ。GitHub の非公開リポジトリ https://github.com/tagokoro/aiclip に push 済み。PR #1（M2〜M4）は 2026-12-09 にマージ済み。2026-12-10 に、公開に備えてコミットの作者のメールアドレスを noreply に書き換え（`git filter-repo --mailmap`、コードは同一）、新しい `tagokoro/aiclip` に push し直した。PR #1〜#3 は前のリポジトリ `tagokoro/aiclip-old`（非公開）に残っている。
 
 ## M3 でやったこと
 
