@@ -26,7 +26,6 @@ AI の回答から「ユーザーが手で持ち出すもの」を一文の説�
 - `scripts/bundle.sh`: `build/aiclip.app` を組み立てる（universal、Sparkle 同梱）。`--install` で `~/Applications` に置く
 - `scripts/make-signing-keys.sh`: 署名の証明書と Sparkle の鍵を `~/.aiclip-signing` に一度だけ作る。`make-dmg.sh` / `release.sh`: DMG と appcast を作る
 - `.github/workflows`: CI（テスト）とリリース（タグ v* で署名して GitHub Release へ）
-- `legacy/`: 最初の試作（Python 版）。参考用で、使っていない
 
 ## 開発の決まりごと
 
