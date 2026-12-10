@@ -12,9 +12,9 @@ The AI can edit files and run commands itself, so the clipboard is only needed w
 
 ## Trigger
 
-Save whenever the reply asks the user to run, paste, enter, open, or send something **themselves**. Inline code in a sentence ("run `aws configure` in another terminal") counts exactly as a code block does.
+Save whenever the reply asks the user to run, paste, enter, open, or send something **themselves**. Inline code in a sentence ("this needs your password, so run `sudo chown -R $(whoami) /opt/homebrew`") counts exactly as a code block does.
 
-Don't save what the AI says it will run or check itself ("I'll run `aws sts get-caller-identity` to confirm").
+Don't save what the AI says it will run or check itself ("I'll run `npm test` to check").
 
 ## Save
 
