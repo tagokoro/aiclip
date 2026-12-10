@@ -1,26 +1,26 @@
 #!/bin/sh
-# aiclip.app を build/ に組み立てる。aiclip (MCP・フック用の CLI) を同梱する。
+# ClipStash.app を build/ に組み立てる。clipstash (MCP・フック用の CLI) を同梱する。
 #   --install  ~/Applications に置く (動いていれば終了してから置き換える)
 #   SIGN_IDENTITY  署名に使う証明書の名前 (Developer ID に切り替えた時用)
-#   SIGN_P12 / SIGN_P12_PASSWORD  自己署名の証明書。省略時は ~/.aiclip-signing のもの、それもなければアドホック署名
+#   SIGN_P12 / SIGN_P12_PASSWORD  自己署名の証明書。省略時は ~/.clipstash-signing のもの、それもなければアドホック署名
 set -e
 MODE="$1" # 署名の途中で set -- を使うので、先に取っておく
 cd "$(dirname "$0")/.."
 VERSION="${VERSION:-0.1.0}"
-APP="build/aiclip.app"
+APP="build/ClipStash.app"
 # 自動更新の情報。GitHub Releases の最新のリリースに appcast.xml を添付する
-FEED_URL="${FEED_URL:-https://github.com/tagokoro/aiclip/releases/latest/download/appcast.xml}"
+FEED_URL="${FEED_URL:-https://github.com/tagokoro/clipstash/releases/latest/download/appcast.xml}"
 
 # Apple シリコンと Intel の両方で動くようにする
 BUILD="swift build -c release --arch arm64 --arch x86_64"
-$BUILD --product AiclipApp
-$BUILD --product aiclip
+$BUILD --product ClipStashApp
+$BUILD --product clipstash
 BIN="$($BUILD --show-bin-path)"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
-cp "$BIN/AiclipApp" "$APP/Contents/MacOS/AiclipApp"
-cp "$BIN/aiclip" "$APP/Contents/MacOS/aiclip"
+cp "$BIN/ClipStashApp" "$APP/Contents/MacOS/ClipStashApp"
+cp "$BIN/clipstash" "$APP/Contents/MacOS/clipstash"
 ditto "$BIN/Frameworks/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
 # 画面の文字列。英語は訳から作る。日本語は原文 (キー) をそのまま値にした表を作る。
 # 日本語の表に無い文字列は開発言語 (英語) の表から引かれてしまうので、全部の文字列を入れておく
@@ -34,12 +34,12 @@ cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleIdentifier</key><string>com.aiclip.app</string>
-  <key>CFBundleName</key><string>aiclip</string>
-  <key>CFBundleDisplayName</key><string>aiclip</string>
+  <key>CFBundleIdentifier</key><string>com.clipstash.app</string>
+  <key>CFBundleName</key><string>ClipStash</string>
+  <key>CFBundleDisplayName</key><string>ClipStash</string>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>ja</string></array>
-  <key>CFBundleExecutable</key><string>AiclipApp</string>
+  <key>CFBundleExecutable</key><string>ClipStashApp</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
@@ -53,7 +53,7 @@ EOF
 
 # 署名に使う証明書。SIGN_IDENTITY があればそれ (Developer ID に切り替えた時用)、
 # 自己署名の証明書 (scripts/make-signing-cert.sh) があればそれ、どちらもなければアドホック署名
-SIGN_P12="${SIGN_P12:-${AICLIP_SIGNING_DIR:-$HOME/.aiclip-signing}/identity.p12}"
+SIGN_P12="${SIGN_P12:-${CLIPSTASH_SIGNING_DIR:-$HOME/.clipstash-signing}/identity.p12}"
 KC=""
 if [ -n "$SIGN_IDENTITY" ]; then
   IDENTITY="$SIGN_IDENTITY"
@@ -88,16 +88,16 @@ codesign --force --sign "$IDENTITY" --preserve-metadata=entitlements "$SPARKLE/X
 codesign --force --sign "$IDENTITY" "$SPARKLE/Autoupdate"
 codesign --force --sign "$IDENTITY" "$SPARKLE/Updater.app"
 codesign --force --sign "$IDENTITY" "$APP/Contents/Frameworks/Sparkle.framework"
-codesign --force --sign "$IDENTITY" "$APP/Contents/MacOS/aiclip"
+codesign --force --sign "$IDENTITY" "$APP/Contents/MacOS/clipstash"
 codesign --force --sign "$IDENTITY" "$APP"
 if [ -n "$KC" ]; then restore_keychains; trap - EXIT; fi
 codesign -dr - "$APP" 2>/dev/null | sed 's/^/署名の要件: /'
 echo "組み立てました: $APP"
 
 if [ "$MODE" = "--install" ]; then
-  pkill -f "aiclip.app/Contents/MacOS/AiclipApp" 2>/dev/null && sleep 1 || true
+  pkill -f "ClipStash.app/Contents/MacOS/ClipStashApp" 2>/dev/null && sleep 1 || true
   mkdir -p "$HOME/Applications"
-  rm -rf "$HOME/Applications/aiclip.app"
+  rm -rf "$HOME/Applications/ClipStash.app"
   cp -R "$APP" "$HOME/Applications/"
-  echo "置きました: $HOME/Applications/aiclip.app"
+  echo "置きました: $HOME/Applications/ClipStash.app"
 fi

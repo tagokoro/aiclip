@@ -35,22 +35,22 @@ public struct Integrations {
         }
     }
 
-    public static let serverName = "aiclip"
+    public static let serverName = "clipstash"
     /// 改名前の登録名。登録・解除の時に一緒に消す。
     static let previousServerNames = PreviousName.serverNames
 
     let home: URL
-    let aiclipPath: String
+    let clipstashPath: String
     /// 外部コマンドを実行して (終了コード, 出力) を返す。テストでは差し替える。
     let run: (String, [String]) -> (Int32, String)
     /// claude コマンドのパス。見つからなければ nil。
     let claudePath: () -> String?
 
-    public init(home: URL = FileManager.default.homeDirectoryForCurrentUser, aiclipPath: String,
+    public init(home: URL = FileManager.default.homeDirectoryForCurrentUser, clipstashPath: String,
                 run: @escaping (String, [String]) -> (Int32, String) = Integrations.runProcess,
                 claudePath: @escaping () -> String? = Integrations.findClaude) {
         self.home = home
-        self.aiclipPath = aiclipPath
+        self.clipstashPath = clipstashPath
         self.run = run
         self.claudePath = claudePath
     }
@@ -65,8 +65,8 @@ public struct Integrations {
 
     /// Claude Code に登録するフック。イベント名とコマンド
     var hookCommands: [(event: String, command: String)] {
-        [("SessionStart", "\(shellQuote(aiclipPath)) hook session-start"),
-         ("Stop", "\(shellQuote(aiclipPath)) hook claude-code")]
+        [("SessionStart", "\(shellQuote(clipstashPath)) hook session-start"),
+         ("Stop", "\(shellQuote(clipstashPath)) hook claude-code")]
     }
 
     // MARK: - 状態
@@ -109,14 +109,14 @@ public struct Integrations {
     // MARK: - 登録・解除
 
     public func install(_ client: Client) throws {
-        let server: [String: Any] = ["command": aiclipPath, "args": ["mcp"]]
+        let server: [String: Any] = ["command": clipstashPath, "args": ["mcp"]]
         switch client {
         case .claudeCode:
             guard let claude = claudePath() else { throw Failure.claudeNotFound }
             for name in [Integrations.serverName] + Integrations.previousServerNames { // 古い登録が残っていれば消す
                 _ = run(claude, ["mcp", "remove", "--scope", "user", name])
             }
-            let (code, out) = run(claude, ["mcp", "add", "--scope", "user", Integrations.serverName, "--", aiclipPath, "mcp"])
+            let (code, out) = run(claude, ["mcp", "add", "--scope", "user", Integrations.serverName, "--", clipstashPath, "mcp"])
             guard code == 0 else { throw Failure.commandFailed(out) }
             try editJSON(claudeCodeSettings) { settings in
                 var hooks = settings["hooks"] as? [String: Any] ?? [:]
@@ -173,13 +173,14 @@ public struct Integrations {
         }
     }
 
-    /// フックの一覧から、aiclip のフックだけを取り除く。他のフックはそのまま残す。
+    /// フックの一覧から、clipstash (と改名前の CLI) のフックだけを取り除く。他のフックはそのまま残す。
     func removingOurHooks(_ groups: [[String: Any]]) -> [[String: Any]] {
         groups.compactMap { group in
             var group = group
             let hooks = (group["hooks"] as? [[String: Any]] ?? []).filter {
                 let command = $0["command"] as? String ?? ""
-                return !(command.contains("aiclip") && command.contains(" hook "))
+                let ours = (["clipstash"] + PreviousName.commandNames).contains { command.contains($0) }
+                return !(ours && command.contains(" hook "))
             }
             if hooks.isEmpty { return nil }
             group["hooks"] = hooks
@@ -203,7 +204,7 @@ public struct Integrations {
         let fm = FileManager.default
         if fm.fileExists(atPath: url.path) {
             let stamp = Int(Date().timeIntervalSince1970)
-            try? fm.copyItem(at: url, to: url.appendingPathExtension("bak-aiclip-\(stamp)"))
+            try? fm.copyItem(at: url, to: url.appendingPathExtension("bak-clipstash-\(stamp)"))
         } else {
             try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         }

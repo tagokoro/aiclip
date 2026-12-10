@@ -7,11 +7,11 @@ VERSION="${VERSION:-0.1.0}"
 export VERSION
 scripts/bundle.sh
 
-DMG="build/aiclip-$VERSION.dmg"
+DMG="build/ClipStash-$VERSION.dmg"
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
-cp -R "build/aiclip.app" "$STAGE/"
+cp -R "build/ClipStash.app" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
 rm -f "$DMG"
-hdiutil create -quiet -volname "aiclip" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
+hdiutil create -quiet -volname "ClipStash" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
 echo "作りました: $DMG"

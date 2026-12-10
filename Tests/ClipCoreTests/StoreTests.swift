@@ -5,7 +5,7 @@ final class StoreTests: XCTestCase {
     var dir: URL!
 
     override func setUpWithError() throws {
-        dir = FileManager.default.temporaryDirectory.appendingPathComponent("aiclip-test-\(UUID().uuidString)")
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("clipstash-test-\(UUID().uuidString)")
     }
 
     override func tearDownWithError() throws {
@@ -122,7 +122,7 @@ final class StoreTests: XCTestCase {
 
 final class StoreRetentionTests: XCTestCase {
     func testRetentionDeletesOldUnpinned() throws {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("aiclip-ret-\(UUID().uuidString)")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("clipstash-ret-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = try Store(directory: dir, readSettings: false)
         store.retentionDays = 7

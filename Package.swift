@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "aiclip",
+    name: "ClipStash",
     platforms: [.macOS(.v13)],
     products: [
-        .executable(name: "aiclip", targets: ["aiclip"]),
-        .executable(name: "AiclipApp", targets: ["AiclipApp"]),
+        .executable(name: "clipstash", targets: ["clipstash"]),
+        .executable(name: "ClipStashApp", targets: ["ClipStashApp"]),
         .library(name: "ClipCore", targets: ["ClipCore"]),
     ],
     dependencies: [
@@ -14,9 +14,9 @@ let package = Package(
     ],
     targets: [
         .target(name: "ClipCore", linkerSettings: [.linkedLibrary("sqlite3")]),
-        .executableTarget(name: "aiclip", dependencies: ["ClipCore"]),
+        .executableTarget(name: "clipstash", dependencies: ["ClipCore"]),
         .executableTarget(
-            name: "AiclipApp",
+            name: "ClipStashApp",
             dependencies: ["ClipCore", .product(name: "Sparkle", package: "Sparkle")],
             // Sparkle.framework は bundle.sh が Contents/Frameworks に入れる
             linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]

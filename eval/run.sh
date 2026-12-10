@@ -8,8 +8,8 @@ set -e
 cd "$(dirname "$0")/.."
 CONDITIONS="${1:-AB}"
 JOBS="${JOBS:-4}"
-swift build --product aiclip >/dev/null
-AICLIP="$(swift build --show-bin-path)/aiclip"
+swift build --product clipstash >/dev/null
+CLIPSTASH="$(swift build --show-bin-path)/clipstash"
 OUT="$PWD/eval/results/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
 
@@ -21,22 +21,22 @@ run_one() {
   mkdir -p "$tmp/home"
   prompt="$(python3 -c 'import json,sys; print(next(s["prompt"] for s in json.load(open("eval/scenarios.json")) if s["id"]==sys.argv[1]))' "$id")"
   cat > "$tmp/mcp.json" <<EOF
-{"mcpServers": {"aiclip": {"command": "$AICLIP", "args": ["mcp"], "env": {"AICLIP_HOME": "$tmp/home", "AICLIP_NO_COPY": "1"}}}}
+{"mcpServers": {"clipstash": {"command": "$CLIPSTASH", "args": ["mcp"], "env": {"CLIPSTASH_HOME": "$tmp/home", "CLIPSTASH_NO_COPY": "1"}}}}
 EOF
   if [ "$cond" = "B" ]; then
-    echo "{\"hooks\": {\"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"'$AICLIP' hook session-start\"}]}]}}" > "$tmp/settings.json"
+    echo "{\"hooks\": {\"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"'$CLIPSTASH' hook session-start\"}]}]}}" > "$tmp/settings.json"
   else
     echo '{}' > "$tmp/settings.json"
   fi
   # Bash は渡さない (勝手にコマンドを実行させない)。ファイルの編集は作業フォルダの中だけ
-  (cd "$tmp/work" && AICLIP_HOME="$tmp/home" AICLIP_NO_COPY=1 claude -p "$prompt" \
+  (cd "$tmp/work" && CLIPSTASH_HOME="$tmp/home" CLIPSTASH_NO_COPY=1 claude -p "$prompt" \
     --output-format json --no-session-persistence --max-budget-usd 1 \
     --setting-sources project --settings "$tmp/settings.json" \
     --strict-mcp-config --mcp-config "$tmp/mcp.json" \
-    --tools "Read,Edit,Write,Glob,Grep" --allowedTools "mcp__aiclip__save_to_clipboard,Edit,Write" \
+    --tools "Read,Edit,Write,Glob,Grep" --allowedTools "mcp__clipstash__save_to_clipboard,Edit,Write" \
     --permission-mode acceptEdits ${MODEL:+--model "$MODEL"} \
     > "$OUT/$cond/$id.reply.json" 2> "$OUT/$cond/$id.stderr") || true
-  AICLIP_HOME="$tmp/home" python3 - "$tmp/home/history.sqlite" > "$OUT/$cond/$id.saved.json" <<'EOF'
+  CLIPSTASH_HOME="$tmp/home" python3 - "$tmp/home/history.sqlite" > "$OUT/$cond/$id.saved.json" <<'EOF'
 import json, sqlite3, sys, os
 rows = []
 if os.path.exists(sys.argv[1]):
@@ -47,7 +47,7 @@ EOF
   echo "$cond $id"
 }
 export -f run_one
-export AICLIP OUT
+export CLIPSTASH OUT
 
 IDS="$(python3 -c 'import json,os; only=os.environ.get("ONLY"); print("\n".join(s["id"] for s in json.load(open("eval/scenarios.json")) if not only or s["id"] in only.split(",")))')"
 for cond in $(echo "$CONDITIONS" | grep -o .); do

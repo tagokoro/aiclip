@@ -1443,7 +1443,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This lets aiclip paste the chosen item into your app (by pressing ⌘V for you) and show the popup next to the text cursor."
+            "value": "This lets ClipStash paste the chosen item into your app (by pressing ⌘V for you) and show the popup next to the text cursor."
           }
         }
       }
@@ -1468,12 +1468,12 @@
         }
       }
     },
-    "「システム設定 → プライバシーとセキュリティ → アクセシビリティ」で aiclip をオンにしてください。": {
+    "「システム設定 → プライバシーとセキュリティ → アクセシビリティ」で ClipStash をオンにしてください。": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turn on aiclip in System Settings → Privacy & Security → Accessibility."
+            "value": "Turn on ClipStash in System Settings → Privacy & Security → Accessibility."
           }
         }
       }
@@ -1488,42 +1488,42 @@
         }
       }
     },
-    "aiclip の履歴": {
+    "ClipStash の履歴": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "aiclip History"
+            "value": "ClipStash History"
           }
         }
       }
     },
-    "aiclip の設定": {
+    "ClipStash の設定": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "aiclip Settings"
+            "value": "ClipStash Settings"
           }
         }
       }
     },
-    "aiclip へようこそ": {
+    "ClipStash へようこそ": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welcome to aiclip"
+            "value": "Welcome to ClipStash"
           }
         }
       }
     },
-    "aiclip を終了": {
+    "ClipStash を終了": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quit aiclip"
+            "value": "Quit ClipStash"
           }
         }
       }

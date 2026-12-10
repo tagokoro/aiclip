@@ -52,4 +52,4 @@ AI が保存し忘れた時の補助で、同じ基準を機械的に当ては�
 
 ## Claude Code にルールを渡す方法
 
-ユーザーの CLAUDE.md は書き換えません。連携で Claude Code に接続すると、SessionStart フック（`aiclip hook session-start`）がセッションの最初に短い要約を渡します。Cursor・VS Code・Claude Desktop には、MCP の `instructions` とツールの説明だけで伝えます。
+ユーザーの CLAUDE.md は書き換えません。連携で Claude Code に接続すると、SessionStart フック（`clipstash hook session-start`）がセッションの最初に短い要約を渡します。Cursor・VS Code・Claude Desktop には、MCP の `instructions` とツールの説明だけで伝えます。

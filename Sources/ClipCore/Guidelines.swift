@@ -3,7 +3,7 @@
 /// `toolDescription` はツールの一覧に毎回出るので、いつ呼ぶかのきっかけを必ず書いておく。
 public enum Guidelines {
     public static let instructions = """
-    # aiclip: when to call save_to_clipboard
+    # ClipStash: when to call save_to_clipboard
 
     RULE: whenever your reply asks the user to run, paste, enter, open, or send something THEMSELVES, call
     save_to_clipboard for it before you finish the reply. This applies to inline code in a sentence
@@ -53,7 +53,7 @@ public enum Guidelines {
 
     /// Claude Code のセッションの最初に渡す要約。毎回会話に入るので短く保つ。
     public static let sessionReminder = """
-    aiclip is connected (tool: save_to_clipboard). Whenever your reply asks the user to run, paste, enter, \
+    ClipStash is connected (tool: save_to_clipboard). Whenever your reply asks the user to run, paste, enter, \
     open, or send something themselves — a command for their own terminal, a value for a web console or env var, \
     a message to post, a URL to register — call save_to_clipboard for it before finishing the reply, including \
     when you write it as inline code in a sentence. Do not save code you already wrote to files, commands you ran \
@@ -64,7 +64,7 @@ public enum Guidelines {
     public static let toolDescription = """
     Call this whenever your reply asks the user to run, paste, enter, open, or send something themselves \
     (a command for their own terminal, a value for a web console or env var, a message to post), \
-    including when it appears as inline code in a sentence. It saves the item to the user's aiclip history \
+    including when it appears as inline code in a sentence. It saves the item to the user's ClipStash history \
     with a description they read while choosing what to paste. \
     Do not save code you already wrote to files, commands you ran or will run yourself, examples, or secrets. \
     Follow the server instructions for details.

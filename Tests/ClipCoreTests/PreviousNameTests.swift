@@ -4,15 +4,15 @@ import XCTest
 final class PreviousNameTests: XCTestCase {
     func testMovesNewestPreviousHistoryFolderOnce() throws {
         let fm = FileManager.default
-        let root = fm.temporaryDirectory.appendingPathComponent("aiclip-rename-\(UUID().uuidString)")
+        let root = fm.temporaryDirectory.appendingPathComponent("clipstash-rename-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: root) }
-        let newest = root.appendingPathComponent("Paste Proxy"), oldest = root.appendingPathComponent("AI Clipboard")
+        let newest = root.appendingPathComponent("aiclip"), oldest = root.appendingPathComponent("Paste Proxy")
         for (folder, text) in [(newest, "newest"), (oldest, "oldest")] {
             try fm.createDirectory(at: folder, withIntermediateDirectories: true)
             try Data(text.utf8).write(to: folder.appendingPathComponent("history.sqlite"))
         }
 
-        let current = root.appendingPathComponent("aiclip")
+        let current = root.appendingPathComponent("ClipStash")
         PreviousName.moveDirectory(to: current)
         XCTAssertEqual(try String(contentsOf: current.appendingPathComponent("history.sqlite")), "newest")
         XCTAssertFalse(fm.fileExists(atPath: newest.path))
@@ -25,21 +25,21 @@ final class PreviousNameTests: XCTestCase {
 
     func testMovesOldestFolderWhenItIsTheOnlyOne() throws {
         let fm = FileManager.default
-        let root = fm.temporaryDirectory.appendingPathComponent("aiclip-rename-\(UUID().uuidString)")
+        let root = fm.temporaryDirectory.appendingPathComponent("clipstash-rename-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: root) }
         let oldest = root.appendingPathComponent("AI Clipboard")
         try fm.createDirectory(at: oldest, withIntermediateDirectories: true)
 
-        let current = root.appendingPathComponent("aiclip")
+        let current = root.appendingPathComponent("ClipStash")
         PreviousName.moveDirectory(to: current)
         XCTAssertTrue(fm.fileExists(atPath: current.path))
         XCTAssertFalse(fm.fileExists(atPath: oldest.path))
     }
 
     func testCopiesPreviousSettingsWithoutOverwriting() throws {
-        let newerDomain = "aiclip-test-newer-\(UUID().uuidString)"
-        let olderDomain = "aiclip-test-older-\(UUID().uuidString)"
-        let currentDomain = "aiclip-test-current-\(UUID().uuidString)"
+        let newerDomain = "clipstash-test-newer-\(UUID().uuidString)"
+        let olderDomain = "clipstash-test-older-\(UUID().uuidString)"
+        let currentDomain = "clipstash-test-current-\(UUID().uuidString)"
         defer {
             [newerDomain, olderDomain, currentDomain].forEach { UserDefaults.standard.removePersistentDomain(forName: $0) }
         }

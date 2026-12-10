@@ -6,7 +6,7 @@ final class IntegrationsTests: XCTestCase {
     var commands: [[String]] = []
 
     override func setUpWithError() throws {
-        home = FileManager.default.temporaryDirectory.appendingPathComponent("aiclip-home-\(UUID().uuidString)")
+        home = FileManager.default.temporaryDirectory.appendingPathComponent("clipstash-home-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
         commands = []
     }
@@ -16,7 +16,7 @@ final class IntegrationsTests: XCTestCase {
     }
 
     func make(claude: String? = "/fake/claude") -> Integrations {
-        Integrations(home: home, aiclipPath: "/Applications/My Apps/aiclip.app/Contents/MacOS/aiclip",
+        Integrations(home: home, clipstashPath: "/Applications/My Apps/ClipStash.app/Contents/MacOS/clipstash",
                      run: { [unowned self] path, args in commands.append([path] + args); return (0, "") },
                      claudePath: { claude })
     }
@@ -37,17 +37,17 @@ final class IntegrationsTests: XCTestCase {
         try integ.install(.cursor)
         let servers = try XCTUnwrap(try json(".cursor/mcp.json")["mcpServers"] as? [String: Any])
         XCTAssertNotNil(servers["github"])
-        let ours = try XCTUnwrap(servers["aiclip"] as? [String: Any])
-        XCTAssertEqual(ours["command"] as? String, "/Applications/My Apps/aiclip.app/Contents/MacOS/aiclip")
+        let ours = try XCTUnwrap(servers["clipstash"] as? [String: Any])
+        XCTAssertEqual(ours["command"] as? String, "/Applications/My Apps/ClipStash.app/Contents/MacOS/clipstash")
         XCTAssertEqual(ours["args"] as? [String], ["mcp"])
         XCTAssertTrue(integ.isInstalled(.cursor))
         let backups = try FileManager.default.contentsOfDirectory(atPath: home.appendingPathComponent(".cursor").path)
-            .filter { $0.contains("bak-aiclip") }
+            .filter { $0.contains("bak-clipstash") }
         XCTAssertEqual(backups.count, 1)
 
         try integ.uninstall(.cursor)
         let after = try XCTUnwrap(try json(".cursor/mcp.json")["mcpServers"] as? [String: Any])
-        XCTAssertNil(after["aiclip"])
+        XCTAssertNil(after["clipstash"])
         XCTAssertNotNil(after["github"])
         XCTAssertFalse(integ.isInstalled(.cursor))
     }
@@ -55,13 +55,13 @@ final class IntegrationsTests: XCTestCase {
     func testClaudeDesktopCreatesConfigWhenMissing() throws {
         try make().install(.claudeDesktop)
         let servers = try XCTUnwrap(try json("Library/Application Support/Claude/claude_desktop_config.json")["mcpServers"] as? [String: Any])
-        XCTAssertNotNil(servers["aiclip"])
+        XCTAssertNotNil(servers["clipstash"])
     }
 
     func testVSCodeUsesServersKeyWithType() throws {
         try make().install(.vscode)
         let servers = try XCTUnwrap(try json("Library/Application Support/Code/User/mcp.json")["servers"] as? [String: Any])
-        XCTAssertEqual((servers["aiclip"] as? [String: Any])?["type"] as? String, "stdio")
+        XCTAssertEqual((servers["clipstash"] as? [String: Any])?["type"] as? String, "stdio")
     }
 
     func testRefusesToRewriteJSONWithComments() throws {
@@ -77,16 +77,16 @@ final class IntegrationsTests: XCTestCase {
         """)
         let integ = make()
         try integ.install(.claudeCode)
-        XCTAssertEqual(commands.last, ["/fake/claude", "mcp", "add", "--scope", "user", "aiclip", "--",
-                                       "/Applications/My Apps/aiclip.app/Contents/MacOS/aiclip", "mcp"])
+        XCTAssertEqual(commands.last, ["/fake/claude", "mcp", "add", "--scope", "user", "clipstash", "--",
+                                       "/Applications/My Apps/ClipStash.app/Contents/MacOS/clipstash", "mcp"])
         var settings = try json(".claude/settings.json")
         XCTAssertEqual(settings["model"] as? String, "opus")
         var stop = try XCTUnwrap((settings["hooks"] as? [String: Any])?["Stop"] as? [[String: Any]])
         let commandsInHooks = stop.flatMap { ($0["hooks"] as? [[String: Any]] ?? []).compactMap { $0["command"] as? String } }
-        XCTAssertEqual(commandsInHooks, ["say done", "'/Applications/My Apps/aiclip.app/Contents/MacOS/aiclip' hook claude-code"])
+        XCTAssertEqual(commandsInHooks, ["say done", "'/Applications/My Apps/ClipStash.app/Contents/MacOS/clipstash' hook claude-code"])
         let sessionStart = try XCTUnwrap((settings["hooks"] as? [String: Any])?["SessionStart"] as? [[String: Any]])
         XCTAssertEqual(sessionStart.flatMap { ($0["hooks"] as? [[String: Any]] ?? []).compactMap { $0["command"] as? String } },
-                       ["'/Applications/My Apps/aiclip.app/Contents/MacOS/aiclip' hook session-start"])
+                       ["'/Applications/My Apps/ClipStash.app/Contents/MacOS/clipstash' hook session-start"])
 
         try integ.install(.claudeCode) // 2回登録しても重複しない
         stop = try XCTUnwrap((try json(".claude/settings.json")["hooks"] as? [String: Any])?["Stop"] as? [[String: Any]])
@@ -97,7 +97,8 @@ final class IntegrationsTests: XCTestCase {
         stop = try XCTUnwrap((settings["hooks"] as? [String: Any])?["Stop"] as? [[String: Any]])
         XCTAssertEqual(stop.count, 1)
         XCTAssertNil((settings["hooks"] as? [String: Any])?["SessionStart"]) // 自分のものだけだったので項目ごと消える
-        XCTAssertEqual(Array(commands.suffix(3)), [["/fake/claude", "mcp", "remove", "--scope", "user", "aiclip"],
+        XCTAssertEqual(Array(commands.suffix(4)), [["/fake/claude", "mcp", "remove", "--scope", "user", "clipstash"],
+                                                  ["/fake/claude", "mcp", "remove", "--scope", "user", "aiclip"],
                                                   ["/fake/claude", "mcp", "remove", "--scope", "user", "pasteproxy"],
                                                   ["/fake/claude", "mcp", "remove", "--scope", "user", "ai-clipboard"]])
     }
@@ -119,7 +120,7 @@ final class IntegrationsTests: XCTestCase {
         try integ.install(.cursor)
         let servers = try XCTUnwrap(try json(".cursor/mcp.json")["mcpServers"] as? [String: Any])
         XCTAssertNil(servers["ai-clipboard"])
-        XCTAssertNotNil(servers["aiclip"])
+        XCTAssertNotNil(servers["clipstash"])
         XCTAssertFalse(integ.hasPreviousRegistration(.cursor))
 
         try integ.install(.claudeCode)
@@ -136,11 +137,30 @@ final class IntegrationsTests: XCTestCase {
         XCTAssertFalse(integ.hasPreviousRegistration(.vscode))
         let servers = try XCTUnwrap(try json(file)["servers"] as? [String: Any])
         XCTAssertNil(servers["pasteproxy"])
-        XCTAssertNotNil(servers["aiclip"])
+        XCTAssertNotNil(servers["clipstash"])
+    }
+
+    func testReplacesRegistrationAndHooksUnderAiclipName() throws {
+        let old = "'/Users/me/Applications/aiclip.app/Contents/MacOS/aiclip'"
+        try write(".claude.json", #"{"mcpServers": {"aiclip": {"command": "x"}}}"#)
+        try write(".claude/settings.json", """
+        {"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "say done"}]}, {"hooks": [{"type": "command", "command": "\(old) hook claude-code"}]}],
+                   "SessionStart": [{"hooks": [{"type": "command", "command": "\(old) hook session-start"}]}]}}
+        """)
+        let integ = make()
+        XCTAssertTrue(integ.hasPreviousRegistration(.claudeCode))
+        try integ.install(.claudeCode)
+        XCTAssertTrue(commands.contains(["/fake/claude", "mcp", "remove", "--scope", "user", "aiclip"]))
+        let hooks = try XCTUnwrap(try json(".claude/settings.json")["hooks"] as? [String: Any])
+        let stop = try XCTUnwrap(hooks["Stop"] as? [[String: Any]])
+        XCTAssertEqual(stop.flatMap { ($0["hooks"] as? [[String: Any]] ?? []).compactMap { $0["command"] as? String } },
+                       ["say done", "'/Applications/My Apps/ClipStash.app/Contents/MacOS/clipstash' hook claude-code"])
+        let sessionStart = try XCTUnwrap(hooks["SessionStart"] as? [[String: Any]])
+        XCTAssertEqual(sessionStart.count, 1)
     }
 
     func testClaudeCodeStatusReadsUserState() throws {
-        try write(".claude.json", #"{"mcpServers": {"aiclip": {"command": "x"}}}"#)
+        try write(".claude.json", #"{"mcpServers": {"clipstash": {"command": "x"}}}"#)
         XCTAssertTrue(make().isInstalled(.claudeCode))
     }
 }

@@ -95,15 +95,15 @@ public final class MCPServer {
             ],
             "required": ["content", "title", "description", "destination"],
         ],
-        "annotations": ["title": "Save to aiclip", "readOnlyHint": false, "destructiveHint": false,
+        "annotations": ["title": "Save to ClipStash", "readOnlyHint": false, "destructiveHint": false,
                         "idempotentHint": true, "openWorldHint": false],
     ]
 
     static let listTool: [String: Any] = [
         "name": "list_clipboard",
-        "description": "List recent items in the user's aiclip history (title and description).",
+        "description": "List recent items in the user's ClipStash history (title and description).",
         "inputSchema": ["type": "object", "properties": ["limit": ["type": "integer", "default": 10]]],
-        "annotations": ["title": "List aiclip", "readOnlyHint": true],
+        "annotations": ["title": "List ClipStash", "readOnlyHint": true],
     ]
 
     func save(_ args: [String: Any]) throws -> Any {
@@ -125,7 +125,7 @@ public final class MCPServer {
             placeholders: args["placeholders"] as? [String] ?? [], step: args["step"] as? String ?? "")
         let saved = try store.add(item)
         let copied = (args["copy_now"] as? Bool ?? false) && copy(content)
-        return toolResult("Saved \"\(saved.title)\" to aiclip" + (copied ? " and copied it to the clipboard." : "."))
+        return toolResult("Saved \"\(saved.title)\" to ClipStash" + (copied ? " and copied it to the clipboard." : "."))
     }
 
     func list(_ args: [String: Any]) throws -> Any {

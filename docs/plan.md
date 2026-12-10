@@ -1,8 +1,8 @@
-# aiclip を一般配布できる形にし、AI が保存する判断基準を設計する
+# ClipStash を一般配布できる形にし、AI が保存する判断基準を設計する
 
 ## Context
 
-今の aiclip は自分の Mac だけで動く試作です。
+今の ClipStash は自分の Mac だけで動く試作です。
 - `~/ai-clipboard/aiclip.py`: MCP サーバー、Stop フック、クリップボード監視、ブラウザ用ビューアー
 - `~/ai-clipboard/picker/main.swift`: ⌥V で開くポップアップ
 
@@ -84,7 +84,7 @@ Claude Code や Cursor では、AI がファイルを直接編集したりコマ
 
 1. **MCP の `initialize` 応答の `instructions`**: 基準の全文をここに書きます。MCP に対応したどのツールでも読まれるので、主な置き場所にします。
 2. **ツールの説明と各項目の説明**: 要約版を書きます。
-3. **Claude Code の SessionStart フック**: セッションの最初に短い要約を渡します（`aiclip hook session-start`）。ユーザーの CLAUDE.md は書き換えません（配布の形として押し付けになるため。2026-12-01 に方針変更）。基準の正本は `docs/saving-rules.md`。
+3. **Claude Code の SessionStart フック**: セッションの最初に短い要約を渡します（`clipstash hook session-start`）。ユーザーの CLAUDE.md は書き換えません（配布の形として押し付けになるため。2026-12-01 に方針変更）。基準の正本は `docs/saving-rules.md`。
 4. **Claude Code の Stop フック**: AI が保存を忘れた時の補助として残し、同じ基準を機械的に当てはめます。
    - そのターンに AI が MCP で保存していれば、何もしない（AI の判断を優先）。
    - 会話記録の tool_use を読み、Write / Edit で書いた中身や Bash で実行したコマンドと一致するコードブロックは除外。
@@ -111,15 +111,15 @@ Claude Code や Cursor では、AI がファイルを直接編集したりコマ
 Package.swift
 Sources/
   ClipCore/        モデル、SQLite ストア、重複排除、言語推定、秘密情報の検出、フックの判定ロジック
-  aiclip/          CLI: mcp / hook claude-code / list / show / copy / install <client>
-  AiclipApp/  メニューバー、ポップアップ、履歴ウィンドウ、クリップボード監視、設定、オンボーディング
+  clipstash/          CLI: mcp / hook claude-code / list / show / copy / install <client>
+  ClipStashApp/  メニューバー、ポップアップ、履歴ウィンドウ、クリップボード監視、設定、オンボーディング
 Tests/ClipCoreTests/
 eval/
 scripts/           release.sh（署名、公証、DMG、appcast）
 ```
 
-- **CLI は `aiclip.app/Contents/MacOS/aiclip` に同梱**します。MCP の設定はこの絶対パスを指すので、Python も別のインストールも要りません。設定から `/usr/local/bin/aiclip` にリンクを張ることもできます。
-- **ストア**: `~/Library/Application Support/aiclip/history.sqlite` に置きます。WAL モードで複数プロセスから安全に読み書きし、FTS5 で全文検索します。CLI が書き込んだら `notify_post` でアプリに知らせ、ポップアップと履歴ウィンドウを更新します。
+- **CLI は `ClipStash.app/Contents/MacOS/clipstash` に同梱**します。MCP の設定はこの絶対パスを指すので、Python も別のインストールも要りません。設定から `/usr/local/bin/clipstash` にリンクを張ることもできます。
+- **ストア**: `~/Library/Application Support/ClipStash/history.sqlite` に置きます。WAL モードで複数プロセスから安全に読み書きし、FTS5 で全文検索します。CLI が書き込んだら `notify_post` でアプリに知らせ、ポップアップと履歴ウィンドウを更新します。
 - **以前のデータ**: 初回起動時に `~/.ai-clipboard/history.jsonl` があれば取り込みます。
 - **MCP**: 公式の Swift SDK は Swift 6.1 以上が必要で、手元の Swift 5.10 ではビルドできません。そのため、stdio の JSON-RPC を自前で実装します（`aiclip.py` の `run_mcp` / `mcp_handle` を移植）。`instructions` と、Part A の新しい入力項目を実装します。
 
@@ -137,7 +137,7 @@ scripts/           release.sh（署名、公証、DMG、appcast）
 - **オンボーディング**: ① アクセシビリティの許可 → ② ショートカットの選択 → ③ 連携先にチェックを入れて「接続」。
 - **日本語と英語に対応**（String Catalog）。対応 OS は macOS 13 以降。
 
-### 連携先の自動設定（`aiclip install <client>`、オンボーディングからも呼ぶ）
+### 連携先の自動設定（`clipstash install <client>`、オンボーディングからも呼ぶ）
 
 | 連携先 | 書き込む場所 | 内容 |
 |---|---|---|
@@ -147,7 +147,7 @@ scripts/           release.sh（署名、公証、DMG、appcast）
 | VS Code | ユーザー設定フォルダの `mcp.json` の `servers` | MCP のみ |
 
 - 既存の設定は JSON として読んで、自分の項目だけを足し、書き込む前にバックアップを取ります。
-- `aiclip uninstall <client>` で元に戻せるようにします。
+- `clipstash uninstall <client>` で元に戻せるようにします。
 
 ### 配布（最初は Apple の署名なしの DMG）
 
@@ -157,7 +157,7 @@ scripts/           release.sh（署名、公証、DMG、appcast）
 - **初回起動の案内**: 公証していないので、初回は「開発元を確認できない」と止められます。README とダウンロードページに次の手順を画像付きで載せます。
   - macOS 15 以降: 開こうとして止められた後、「システム設定 → プライバシーとセキュリティ」の「このまま開く」を押す
   - macOS 14 以前: Control キーを押しながらクリックして「開く」を選ぶ
-  - ターミナルを使える人向け: `xattr -dr com.apple.quarantine "/Applications/aiclip.app"`
+  - ターミナルを使える人向け: `xattr -dr com.apple.quarantine "/Applications/ClipStash.app"`
 - **Homebrew は署名に切り替えた後で対応します。** Homebrew は公証していない cask の扱いを厳しくしているためです。
 - **CI**: GitHub Actions の macOS ランナーで、PR ごとにビルドとテストを回します。タグを打つと `scripts/release.sh` で、自己署名の証明書による署名、DMG 作成、appcast の生成、GitHub Release への添付まで行います。
 - **後で署名・公証に切り替える時**: Apple Developer Program（年 99 ドル）に登録し、`release.sh` の署名を Developer ID に替え、hardened runtime と公証（notarytool、staple）を足すだけで済むようにしておきます。署名の要件が変わるので、切り替え時に一度だけ許可し直してもらう必要があり、リリースノートで案内します。
@@ -178,7 +178,7 @@ GitHub への公開と push は外に出る操作なので、実行前に確認�
 ## 確認方法
 
 - `swift test`: ストア（同時書き込み、FTS 検索、重複排除）、JSONL の取り込み、フックの判定ロジックをシナリオ集で確かめる。
-- **MCP**: `aiclip mcp` に JSON-RPC を流し、`instructions` と新しい入力項目が返ること、保存と `copy_now` が効くことを確かめる。Claude Code・Claude Desktop・Cursor で実際に「コマンドを教えて」と頼み、保存されることも見る。
+- **MCP**: `clipstash mcp` に JSON-RPC を流し、`instructions` と新しい入力項目が返ること、保存と `copy_now` が効くことを確かめる。Claude Code・Claude Desktop・Cursor で実際に「コマンドを教えて」と頼み、保存されることも見る。
 - **install / uninstall**: 一時的な HOME で実行し、既存の設定が保たれ、元に戻せることを確かめる。
 - **アプリ**: ⌥V → 選ぶ → Enter で TextEdit・Chrome・VS Code に貼れること。入力位置のそばに出ること。パスワード管理アプリのコピーが記録されないこと。
 - **配布**: ブラウザでダウンロードした DMG を別のユーザーアカウントで開き、README の手順どおりに初回起動できることを確かめる。バージョンを上げたビルドを Sparkle で配り、更新後もアクセシビリティの許可が残り、⌥V → Enter で貼れることを確かめる（自己署名で許可が残るかどうかは、ここで確定させる）。

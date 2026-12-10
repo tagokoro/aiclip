@@ -70,8 +70,8 @@ final class AppSettings: ObservableObject {
 
     /// 試作版の保存先 (PreviousName.prototypeDirectory) の config.json の hotkey と history.jsonl を取り込む。
     func migrateLegacy(into store: Store) {
-        // AICLIP_HOME で別の保存先を使っている時 (テストなど) は、本物の履歴の引き継ぎ済みの印を付けない
-        guard !defaults.bool(forKey: "legacyMigrated"), ProcessInfo.processInfo.environment["AICLIP_HOME"] == nil else { return }
+        // CLIPSTASH_HOME で別の保存先を使っている時 (テストなど) は、本物の履歴の引き継ぎ済みの印を付けない
+        guard !defaults.bool(forKey: "legacyMigrated"), ProcessInfo.processInfo.environment["CLIPSTASH_HOME"] == nil else { return }
         defaults.set(true, forKey: "legacyMigrated")
         let legacy = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(PreviousName.prototypeDirectory)
         _ = try? store.importLegacyJSONL(legacy.appendingPathComponent("history.jsonl"))
