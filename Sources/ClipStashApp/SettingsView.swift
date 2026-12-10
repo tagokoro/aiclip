@@ -121,7 +121,7 @@ struct PrivacySettings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle("手でコピーしたものも履歴に入れる（非推奨）", isOn: $settings.watchEnabled)
-            Text("手でコピーしたものにはパスワードや個人情報が入りえます。履歴はこの Mac に暗号化せずに保存され、Claude Code のようにファイルを読める AI ツールからは読めてしまいます。オフにすると、記録済みのもの（ピン留め以外）もすぐに消します。")
+            Text("コピーした API キーやパスワード、個人情報もそのまま記録します。履歴はこの Mac に暗号化せずに保存され、Claude Code のようにファイルを読める AI ツールからは読めてしまいます。オフにすると、記録済みのもの（ピン留め以外）もすぐに消します。")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Divider()
             // 除外するアプリは、記録している時だけ意味がある
@@ -147,7 +147,7 @@ struct PrivacySettings: View {
                     }
                     .disabled(selection == nil)
                 }
-                Text("パスワード管理アプリが「記録しない」と印を付けたコピーと、よくある形の API キーや秘密鍵は、ここにないアプリでも記録しません。ただし、すべての秘密情報を見分けられるわけではありません。")
+                Text("パスワード管理アプリが「記録しない」と印を付けたコピーは、ここにないアプリでも記録しません。")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             .disabled(!settings.watchEnabled)
