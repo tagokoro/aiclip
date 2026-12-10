@@ -41,7 +41,7 @@ Chosen in settings.
 
 ### Display settings
 
-How many items to show (default 100), whether to show only what the AI saved (`mcp` and `hook`), what a closed row shows (description only / kind on the right / a line below with kind, lines, time, destination), row density, and appearance.
+How many items to show (default 100), what a closed row shows (description only / kind on the right / a line below with kind, lines, time, destination), row density, and appearance.
 
 ## Hotkey
 

@@ -79,6 +79,21 @@ final class MCPServerTests: XCTestCase {
         XCTAssertEqual(try Store(directory: dir, readSettings: false).items().count, 0)
     }
 
+    func testListReturnsOnlyItemsFromAIReplies() throws {
+        let store = try Store(directory: dir, readSettings: false)
+        try store.add(Describe.copiedItem("Tr0ub4dor&3 は手でコピーしたパスワード", app: "Chrome"))
+        try store.add(ClipItem(content: "手で写した古いメモ", source: .imported))
+        try store.add(ClipItem(content: "npm login", title: "npm にログイン", source: .hook))
+        _ = try save(["content": "gcloud auth login", "title": "gcloud にログイン", "description": "ブラウザで認証する",
+                      "destination": "terminal"])
+        let result = try XCTUnwrap(try call("tools/call", ["name": "list_clipboard", "arguments": [:]])["result"] as? [String: Any])
+        let text = try XCTUnwrap((result["content"] as? [[String: Any]])?.first?["text"] as? String)
+        XCTAssertTrue(text.contains("gcloud にログイン"))
+        XCTAssertTrue(text.contains("npm にログイン"))
+        XCTAssertFalse(text.contains("Tr0ub4dor"))
+        XCTAssertFalse(text.contains("古いメモ"))
+    }
+
     func testUnknownMethodAndBadJSON() throws {
         XCTAssertEqual((try call("nope")["error"] as? [String: Any])?["code"] as? Int, -32601)
         XCTAssertTrue(server.handle(line: "{not json")?.contains("-32700") ?? false)

@@ -45,6 +45,23 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(item.destination, .terminal)
     }
 
+    func testSavingFromAIMovesAHandCopyToTheAI() throws {
+        let store = try Store(directory: dir, readSettings: false)
+        try store.add(ClipItem(content: "npm login", description: "Terminal でコピーしたコマンド", source: .watch))
+        try store.add(ClipItem(content: "npm login", description: "ログインする", source: .hook))
+        XCTAssertEqual(try store.items().first?.source, .hook)
+        // 説明のない MCP の保存でも AI 側にする
+        try store.add(ClipItem(content: "kubectl get pods", source: .watch))
+        try store.add(ClipItem(content: "kubectl get pods", source: .mcp))
+        XCTAssertEqual(try store.find(hash: ClipItem.hash(of: "kubectl get pods"))?.source, .mcp)
+        // MCP の保存をフックや手のコピーで下げない
+        try store.add(ClipItem(content: "kubectl get pods", source: .hook))
+        try store.add(ClipItem(content: "kubectl get pods", source: .watch))
+        XCTAssertEqual(try store.find(hash: ClipItem.hash(of: "kubectl get pods"))?.source, .mcp)
+        try store.add(ClipItem(content: "npm login", source: .watch))
+        XCTAssertEqual(try store.find(hash: ClipItem.hash(of: "npm login"))?.source, .hook)
+    }
+
     func testPruneKeepsPinned() throws {
         let store = try Store(directory: dir, readSettings: false)
         store.maxItems = 3
@@ -131,6 +148,31 @@ final class StoreRetentionTests: XCTestCase {
         try store.add(ClipItem(content: "old", source: .watch, createdAt: old))
         try store.add(ClipItem(content: "new", source: .watch))
         XCTAssertEqual(Set(try store.items().map(\.content)), ["old pinned", "new"])
+    }
+
+    func testWatchRetentionDeletesOnlyOldHandCopies() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("clipstash-ret-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = try Store(directory: dir, readSettings: false)
+        store.watchRetentionHours = 24
+        let old = Date().addingTimeInterval(-25 * 3600)
+        try store.add(ClipItem(content: "old copy", source: .watch, createdAt: old))
+        try store.add(ClipItem(content: "old pinned copy", source: .watch, pinned: true, createdAt: old))
+        try store.add(ClipItem(content: "old from AI", source: .mcp, createdAt: old))
+        try store.add(ClipItem(content: "old from hook", source: .hook, createdAt: old))
+        try store.add(ClipItem(content: "new copy", source: .watch))
+        XCTAssertEqual(Set(try store.items().map(\.content)), ["old pinned copy", "old from AI", "old from hook", "new copy"])
+    }
+
+    func testDeleteBySourceKeepsPinnedAndOtherSources() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("clipstash-del-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = try Store(directory: dir, readSettings: false)
+        try store.add(ClipItem(content: "copy", source: .watch))
+        try store.add(ClipItem(content: "pinned copy", source: .watch, pinned: true))
+        try store.add(ClipItem(content: "from AI", source: .mcp))
+        try store.delete(source: .watch)
+        XCTAssertEqual(Set(try store.items().map(\.content)), ["pinned copy", "from AI"])
     }
 
     func testDescribeCopied() {

@@ -5,7 +5,7 @@ English | [日本語](README.ja.md)
 A macOS app that keeps the things you need to take out of an AI conversation — commands to run yourself, settings to paste into another app, messages to send — in a history with **a one-sentence description** each. Press ⌥V where you want to paste, pick one, and it's pasted.
 
 - AI tools (Claude Code, Claude Desktop, Cursor, VS Code) save items over MCP with a description, a destination, and a risk level
-- Things you copy yourself with ⌘C are recorded too, with the name of the app (password managers and secrets are excluded)
+- Things you copy yourself with ⌘C are recorded too, with the name of the app (except copies password managers mark as private). You can turn this off in Settings → Privacy
 - ⌥V shows the list next to the text cursor; only the selected row expands to show its content. Enter pastes it into the app you were using
 
 <img src="docs/images/picker-en.png" width="560" alt="The ⌥V popup: one-sentence descriptions, with the selected row showing its content">
@@ -33,7 +33,8 @@ The app checks for new versions automatically ([Sparkle](https://sparkle-project
 
 - Your history is stored only on your Mac, in `~/Library/Application Support/ClipStash/history.sqlite`.
 - No usage data is sent anywhere. The only network access is fetching appcast.xml from GitHub to check for updates.
-- Copies that password managers mark as private, and anything that looks like an API key or password, are never recorded.
+- When recording what you copy yourself is on, everything you copy is recorded as is, API keys and passwords included, except copies that password managers mark as private and copies from excluded apps (Settings → Privacy).
+- Like other clipboard managers, the history is not encrypted, so apps and AI tools that can read files on your Mac can read it. Things you copy yourself are deleted after 1 day by default (Settings → History), all at once when you turn recording off, and they are never returned to AI tools through MCP or the `clipstash` command.
 
 ## The clipstash command
 
@@ -44,7 +45,7 @@ It's bundled with the app (`ClipStash.app/Contents/MacOS/clipstash`). Its output
 | `clipstash install <claude-code\|claude-desktop\|cursor\|vscode\|all>` | Connect an AI tool. Config files are backed up before they're changed |
 | `clipstash uninstall <…>` | Disconnect |
 | `clipstash status` | Show which tools are connected |
-| `clipstash list [query]` / `show N` / `copy N` | Browse and copy history |
+| `clipstash list [query]` / `show N` / `copy N` | Browse and copy what AI saved (things you copied yourself are left out) |
 | `clipstash guidelines` | The rules given to AI for when to save |
 | `clipstash mcp` / `clipstash hook claude-code` | Called by AI tools (not for direct use) |
 

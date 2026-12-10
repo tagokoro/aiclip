@@ -52,6 +52,7 @@ Users install a single `ClipStash.app`. The CLI lives at `ClipStash.app/Contents
 | The AI decides what to save; the hook only helps | What the user will carry out depends on context, so the AI's judgment comes first. The hook acts only when the AI forgot, and skips when unsure |
 | Never edit the user's CLAUDE.md or other rule files | A distributed app should not rewrite its users' rules. The rules reach the AI through MCP `instructions`, the tool descriptions, and Claude Code's SessionStart hook |
 | History stays on the Mac | It holds commands and drafts. Nothing needs to leave the machine; the only network access is the update check |
+| Hand copies are never returned to the AI through MCP; the history isn't encrypted | That's the only security requirement for hand copies. The history is protected like other clipboard managers', not more ([Clipboard watcher](features/clipboard-watcher.md#design-decisions)) |
 | Descriptions are one short sentence | They are scanned in a list. Longer text is cut to its first sentence when saved |
 | Sign every build with the same self-signed certificate | When the signing requirement stays the same, updates keep the Accessibility permission. Apple's Developer ID can come once there are more users |
 | No "Claude" in the name | Trademark |

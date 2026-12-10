@@ -18,7 +18,7 @@ AI ツールが履歴に保存するための入口です。AI ツールは `cli
 | ツール | 内容 |
 |---|---|
 | `save_to_clipboard` | 1項目を保存する。`copy_now` が true ならシステムのクリップボードにも入れる |
-| `list_clipboard` | 最近の項目の題と説明を返す（読み取りだけ） |
+| `list_clipboard` | AI の回答から保存した最近の項目の題と説明を返す（読み取りだけ） |
 
 `save_to_clipboard` の入力:
 
@@ -48,6 +48,7 @@ AI ツールが履歴に保存するための入口です。AI ツールは `cli
 - **公式の Swift SDK を使わない**: Swift 6.1 以上が必要なため。使うのは `initialize`、`ping`、`tools/list`、`tools/call` だけなので、自前でも小さく済みます。
 - **基準の全文は `instructions` に置く**: MCP に対応したどの AI ツールでも読まれるため。ツールの説明にも、いつ呼ぶかのきっかけを必ず書きます。ツールの一覧は毎回 AI に渡るので、`instructions` を読まない AI ツールにも届きます。
 - **`copy_now` は既定で false**: AI が何件も保存するたびにユーザーのクリップボードが上書きされないようにするため。
+- **`list_clipboard` は AI の回答から保存したもの（経路が `mcp` か `hook`）だけを返す**: 手でコピーしたものは中身の先頭行が題になり、パスワードや私的なメッセージが入りうるため。ここで返したものは AI の提供元に送られます。試作版から取り込んだものも、手でコピーしたものを含みうるので返しません。
 
 ## コード
 
@@ -57,4 +58,4 @@ AI ツールが履歴に保存するための入口です。AI ツールは `cli
 
 ## テスト
 
-- `Tests/ClipCoreTests/MCPServerTests.swift`: `initialize` の応答、ツールの一覧、保存、秘密情報の拒否、説明を一文に揃えること
+- `Tests/ClipCoreTests/MCPServerTests.swift`: `initialize` の応答、ツールの一覧、保存、秘密情報の拒否、説明を一文に揃えること、`list_clipboard` が手でコピーしたものを返さないこと

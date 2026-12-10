@@ -33,9 +33,6 @@ struct DisplaySettings: View {
                 ForEach([20, 50, 100, 200, 500], id: \.self) { Text("\($0) 件").tag($0) }
             }
             Text("新しい順にこの件数まで出します。検索すると、出していない項目も探せます。").font(.caption).foregroundStyle(.secondary)
-            Toggle("AI が保存したものだけ出す", isOn: $settings.pickerOnlyAI)
-            Text("手でコピーしたものはポップアップに出さず、検索しても出ません。履歴の画面ではすべて見られます。")
-                .font(.caption).foregroundStyle(.secondary)
             SwiftUI.Picker("一覧に出す情報", selection: $settings.listInfo) {
                 Text("説明だけ").tag(ListInfo.summary)
                 Text("説明と種類").tag(ListInfo.kind)
@@ -113,8 +110,6 @@ struct GeneralSettings: View {
                 }
             }
             Toggle("ログイン時に起動", isOn: Binding(get: { settings.launchAtLogin }, set: { settings.launchAtLogin = $0 }))
-            Toggle("手でコピーしたものも履歴に入れる", isOn: $settings.watchEnabled)
-            Text("オフにすると、AI が保存したものだけが履歴に入ります。").font(.caption).foregroundStyle(.secondary)
         }
     }
 }
@@ -125,29 +120,37 @@ struct PrivacySettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("次のアプリでコピーしたものは記録しません。").font(.callout)
-            List(settings.excludedApps, id: \.self, selection: $selection) { id in
-                HStack {
-                    if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
-                        Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 18, height: 18)
-                        Text(FileManager.default.displayName(atPath: url.path))
-                    } else {
-                        Image(systemName: "app.dashed").frame(width: 18)
-                        Text(id).foregroundStyle(.secondary)
+            Toggle("手でコピーしたものも履歴に入れる", isOn: $settings.watchEnabled)
+            Text("手でコピーしたものも、コピー元のアプリ名付きでポップアップから貼れるようにします。オフにすると、記録済みのもの（ピン留め以外）もすぐに消します。")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Divider()
+            // 除外するアプリは、記録している時だけ意味がある
+            Group {
+                Text("次のアプリでコピーしたものは記録しません。").font(.callout)
+                List(settings.excludedApps, id: \.self, selection: $selection) { id in
+                    HStack {
+                        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
+                            Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 18, height: 18)
+                            Text(FileManager.default.displayName(atPath: url.path))
+                        } else {
+                            Image(systemName: "app.dashed").frame(width: 18)
+                            Text(id).foregroundStyle(.secondary)
+                        }
                     }
                 }
-            }
-            .frame(minHeight: 150)
-            HStack {
-                Button("アプリを追加…", action: addApp)
-                Button("外す") {
-                    settings.excludedApps.removeAll { $0 == selection }
-                    selection = nil
+                .frame(minHeight: 100)
+                HStack {
+                    Button("アプリを追加…", action: addApp)
+                    Button("外す") {
+                        settings.excludedApps.removeAll { $0 == selection }
+                        selection = nil
+                    }
+                    .disabled(selection == nil)
                 }
-                .disabled(selection == nil)
+                Text("パスワード管理アプリが「記録しない」と印を付けたコピーは、ここにないアプリでも記録しません。")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            Text("パスワード管理アプリが「記録しない」と印を付けたコピーと、API キーやパスワードらしき内容は、ここにないアプリでも記録しません。")
-                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            .disabled(!settings.watchEnabled)
         }
     }
 
@@ -179,11 +182,18 @@ struct HistorySettings: View {
                 Text("無期限").tag(0)
                 ForEach([1, 7, 30, 90], id: \.self) { Text("\($0) 日").tag($0) }
             }
+            SwiftUI.Picker("手でコピーしたものを保存する期間", selection: $settings.watchRetentionHours) {
+                Text("1 時間").tag(1)
+                Text("1 日").tag(24)
+                Text("7 日").tag(168)
+                Text("上の期間に合わせる").tag(0)
+            }
             Text("ピン留めした項目は、件数や期間を超えても消えません。").font(.caption).foregroundStyle(.secondary)
             Button("履歴をすべて削除…", role: .destructive) { confirmDelete = true }
         }
         .onChange(of: settings.maxItems) { _ in applyLimits() }
         .onChange(of: settings.retentionDays) { _ in applyLimits() }
+        .onChange(of: settings.watchRetentionHours) { _ in applyLimits() }
         .confirmationDialog("履歴をすべて削除しますか？", isPresented: $confirmDelete) {
             Button("ピン留め以外を削除", role: .destructive) { try? store.deleteAll(includingPinned: false) }
             Button("ピン留めも含めて削除", role: .destructive) { try? store.deleteAll(includingPinned: true) }
@@ -195,6 +205,7 @@ struct HistorySettings: View {
     func applyLimits() {
         store.maxItems = settings.maxItems
         store.retentionDays = settings.retentionDays
+        store.watchRetentionHours = settings.watchRetentionHours
         try? store.prune()
         Store.postChanged()
     }

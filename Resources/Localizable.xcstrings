@@ -548,12 +548,12 @@
         }
       }
     },
-    "オフにすると、AI が保存したものだけが履歴に入ります。": {
+    "手でコピーしたものも、コピー元のアプリ名付きでポップアップから貼れるようにします。オフにすると、記録済みのもの（ピン留め以外）もすぐに消します。": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When off, only items saved by AI go into the history."
+            "value": "Lets you paste what you copy yourself from the popup too, labeled with the app it came from. Turning this off also deletes what was already recorded (except pinned items) right away."
           }
         }
       }
@@ -668,12 +668,12 @@
         }
       }
     },
-    "パスワード管理アプリが「記録しない」と印を付けたコピーと、API キーやパスワードらしき内容は、ここにないアプリでも記録しません。": {
+    "パスワード管理アプリが「記録しない」と印を付けたコピーは、ここにないアプリでも記録しません。": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copies that password managers mark as private, and anything that looks like an API key or password, are never recorded, even from apps not listed here."
+            "value": "Copies that password managers mark as private are never recorded, even from apps not listed here."
           }
         }
       }
@@ -864,6 +864,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keep for"
+          }
+        }
+      }
+    },
+    "手でコピーしたものを保存する期間": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep your own copies for"
+          }
+        }
+      }
+    },
+    "1 時間": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 hour"
+          }
+        }
+      }
+    },
+    "1 日": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 day"
+          }
+        }
+      }
+    },
+    "7 日": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 days"
+          }
+        }
+      }
+    },
+    "上の期間に合わせる": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same as above"
           }
         }
       }
@@ -1478,16 +1528,6 @@
         }
       }
     },
-    "AI が保存したものだけ出す": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show only items saved by AI"
-          }
-        }
-      }
-    },
     "ClipStash の履歴": {
       "localizations": {
         "en": {
@@ -1524,16 +1564,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quit ClipStash"
-          }
-        }
-      }
-    },
-    "手でコピーしたものはポップアップに出さず、検索しても出ません。履歴の画面ではすべて見られます。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Things you copied yourself won't appear in the popup, even when you search. The History window still shows everything."
           }
         }
       }
