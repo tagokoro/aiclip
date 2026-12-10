@@ -52,8 +52,8 @@
 - ユーザーの希望で名前を ClipStash にした。画面に出る名前・`ClipStash.app`・履歴の保存先 `~/Library/Application Support/ClipStash`・DMG `ClipStash-<版>.dmg`・Swift のターゲット `ClipStashApp`。CLI・MCP サーバー名は `clipstash`、バンドル ID `com.clipstash.app`、環境変数 `CLIPSTASH_*`、署名の鍵の置き場 `~/.clipstash-signing`（証明書の既定の名前は「ClipStash Self-Signed」）。
 - アプリ本体の実行ファイルは `ClipStashApp`（CLI の `clipstash` と大文字小文字だけの違いにはできないため）。
 - `PreviousName` の先頭に aiclip を足した（フォルダ `aiclip`、設定 `com.aiclip.app`、登録名 `aiclip`）。Claude Code のフックは、コマンドに `clipstash` か以前の CLI 名 `aiclip`（`PreviousName.commandNames`）が入っていれば自分のものとして入れ替える。
-- コードとスクリプトはリポジトリ `tagokoro/clipstash` を指す（Sparkle の appcast、`release.sh`）。**GitHub のリポジトリの改名はまだ**。改名するまで `release.sh --publish` と新しい版の更新確認は動かない。改名すれば、0.2.x が見ている `tagokoro/aiclip` の URL は GitHub が転送する。
-- 手元の `~/.aiclip-signing` はまだ移していない。`~/.clipstash-signing` に移すか、`CLIPSTASH_SIGNING_DIR` で指す。
+- GitHub のリポジトリも `tagokoro/clipstash` に改名し、`origin` を向け直した。0.2.x が見ている `tagokoro/aiclip` の appcast の URL は GitHub が転送する。
+- 署名の鍵のフォルダは `~/.aiclip-signing` から `~/.clipstash-signing` に移した。
 - バンドル ID が変わるので、新しいアプリを入れるとアクセシビリティの許可を取り直す。古い `aiclip.app` は自分で消す（両方起動すると ⌥V を取り合う）。
 - README のオンボーディングの画像（`docs/images/onboarding-*.png`）はタイトルに aiclip が写ったまま。撮り直す前にアプリを起動すると、以前の名前の登録を本物の設定ファイルに登録し直すので、ユーザーに確認してから。
 - `Guidelines.swift` は名前だけ変えた。`eval/run.sh`（有料）は流していない。
@@ -65,7 +65,7 @@
 3. Sparkle の更新を実際に確かめる（公開した後）。
 4. 紹介動画（`video/`、git の管理外）の名前を直す。
 5. 手元のフォルダ名（`~/ai-clipboard`、Orca の作業フォルダ）は旧名のまま。変えるなら Orca 側で。
-6. ClipStash への改名の残り（下の「改名（2026-12-10）」）: GitHub のリポジトリ名、署名の鍵のフォルダ、オンボーディングの画像、ユーザーの環境への入れ替え。
+6. ClipStash への改名の残り（下の「改名（2026-12-10）」）: オンボーディングの画像、ユーザーの環境への入れ替え。
 
 ## 改名（2026-12-02）
 
