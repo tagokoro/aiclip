@@ -32,7 +32,7 @@
 - ビルドは universal（arm64 と x86_64）。DMG は `hdiutil` で作る（create-dmg は使わない）。
 - `scripts/release.sh` が DMG と appcast.xml を `build/release/` に作り、`--publish` で GitHub Release に添付する。appcast は最新のリリースに添付し、アプリは `releases/latest/download/appcast.xml` を見る。
 - CI: `.github/workflows/ci.yml`（テストと組み立て）、`release.yml`（タグ v* で署名して公開）。ci.yml は PR #1 で通った（macos-15）。release.yml は Secrets が未登録なのでまだ動かしていない。
-- README は英語（`README.md`）と日本語（`README.ja.md`）。初回起動の案内の画像はまだない。
+- README は英語（`README.md`）と日本語（`README.ja.md`）。画像は `docs/images/`（ポップアップとオンボーディング、日英）。撮り直す時は、サンプルの履歴を入れた一時的な `AICLIP_HOME` で `build/aiclip.app/Contents/MacOS/AiclipApp --show-picker -pickerPosition center -AppleLanguages '(en)'`（または `--onboarding`）を起動し、`screencapture -o -l <ウィンドウ番号>` で撮る。ポップアップは前面から外れると閉じるので、出たらすぐ撮る。
 
 ## 今のユーザーの環境
 
@@ -52,7 +52,7 @@
 1. PR #2（改名と「AI が保存したものだけ出す」）をマージする。
 2. Secrets（`SIGN_P12_BASE64`・`SIGN_P12_PASSWORD`・`SPARKLE_ED_KEY`）を登録する。秘密鍵を GitHub に送るので、ユーザーに確認してから。
 3. Sparkle の更新を実際に確かめる（公開した後）。
-4. README の初回起動の案内に画像を足す。紹介動画（`video/`、git の管理外）の名前を直す。
+4. 紹介動画（`video/`、git の管理外）の名前を直す。
 5. 手元のフォルダ名（`~/ai-clipboard`、Orca の作業フォルダ）は旧名のまま。変えるなら Orca 側で。
 
 ## 改名（2026-12-02）
