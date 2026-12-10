@@ -33,6 +33,9 @@ struct DisplaySettings: View {
                 ForEach([20, 50, 100, 200, 500], id: \.self) { Text("\($0) 件").tag($0) }
             }
             Text("新しい順にこの件数まで出します。検索すると、出していない項目も探せます。").font(.caption).foregroundStyle(.secondary)
+            Toggle("AI が保存したものだけ出す", isOn: $settings.pickerOnlyAI)
+            Text("手でコピーしたものはポップアップに出さず、検索しても出ません。履歴の画面ではすべて見られます。")
+                .font(.caption).foregroundStyle(.secondary)
             SwiftUI.Picker("一覧に出す情報", selection: $settings.listInfo) {
                 Text("説明だけ").tag(ListInfo.summary)
                 Text("説明と種類").tag(ListInfo.kind)

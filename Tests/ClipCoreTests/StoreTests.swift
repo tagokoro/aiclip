@@ -66,6 +66,18 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(try store.items(search: "50%").count, 0)
     }
 
+    func testFilterBySource() throws {
+        let store = try Store(directory: dir, readSettings: false)
+        try store.add(ClipItem(content: "aws sso login", description: "AWS にログインし直す", source: .mcp))
+        try store.add(ClipItem(content: "npm run dev", description: "開発サーバーを起動する", source: .hook))
+        try store.add(ClipItem(content: "aws の資料", description: "手でコピーしたテキスト", source: .watch))
+        let ai: [ClipItem.Source] = [.mcp, .hook]
+        XCTAssertEqual(try store.items(sources: ai).map(\.content), ["npm run dev", "aws sso login"])
+        XCTAssertEqual(try store.items(search: "aws sso", sources: ai).map(\.content), ["aws sso login"]) // 全文検索
+        XCTAssertEqual(try store.items(search: "aw", sources: ai).map(\.content), ["aws sso login"]) // LIKE
+        XCTAssertEqual(try store.items().count, 3)
+    }
+
     func testDeleteAndUpdateKeepSearchIndexInSync() throws {
         let store = try Store(directory: dir, readSettings: false)
         let item = try store.add(ClipItem(content: "kubectl get pods", description: "古い説明", source: .watch))

@@ -2,7 +2,7 @@ import AppKit
 import ClipCore
 
 let usage = """
-aiclip — AI Clipboard のコマンドラインツール
+aiclip — AI の回答から持ち出すものを履歴に溜めるアプリ aiclip のコマンドラインツール
 
   aiclip mcp                  MCP サーバー (stdio) として動く
   aiclip hook claude-code     Claude Code の Stop フックとして動く (標準入力にフックの JSON)
@@ -10,7 +10,7 @@ aiclip — AI Clipboard のコマンドラインツール
   aiclip list [検索語]         履歴を一覧表示
   aiclip show <番号>           説明と中身を表示 (1 が最新)
   aiclip copy <番号>           クリップボードにコピー
-  aiclip import-legacy [path] 試作版の history.jsonl を取り込む (既定 ~/.ai-clipboard/history.jsonl)
+  aiclip import-legacy [path] 試作版の history.jsonl を取り込む (既定は試作版の保存先)
   aiclip install <連携先|all>  AI ツールに登録する (claude-code / claude-desktop / cursor / vscode)
   aiclip uninstall <連携先|all> 登録を解除する
   aiclip status               各 AI ツールへの登録状況を表示
@@ -96,7 +96,7 @@ case "copy":
     let it = pick(openStore(), args.dropFirst().first)
     print(copyToClipboard(it.content) ? "コピーしました: \(it.title)" : "コピーに失敗しました")
 case "import-legacy":
-    let path = args.dropFirst().first ?? (NSHomeDirectory() + "/.ai-clipboard/history.jsonl")
+    let path = args.dropFirst().first ?? (NSHomeDirectory() + "/\(PreviousName.prototypeDirectory)/history.jsonl")
     do { print("\(try openStore().importLegacyJSONL(URL(fileURLWithPath: path))) 件を取り込みました") }
     catch { fail("取り込みに失敗しました: \(error)") }
 case "install", "uninstall":

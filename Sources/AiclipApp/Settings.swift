@@ -27,9 +27,11 @@ final class AppSettings: ObservableObject {
     @Published var listInfo: ListInfo { didSet { defaults.set(listInfo.rawValue, forKey: "listInfo") } }
     @Published var appearance: Appearance { didSet { defaults.set(appearance.rawValue, forKey: "appearance") } }
     @Published var pickerPosition: PickerPosition { didSet { defaults.set(pickerPosition.rawValue, forKey: "pickerPosition") } }
+    @Published var pickerOnlyAI: Bool { didSet { defaults.set(pickerOnlyAI, forKey: "pickerOnlyAI") } }
 
     init() {
         defaults = Store.sharedDefaults
+        PreviousName.copyDefaults(into: defaults)
         defaults.register(defaults: ["watchEnabled": true, "maxItems": 500, "retentionDays": 0,
                                      "excludedApps": AppSettings.defaultExcludedApps, "pickerLimit": 100])
         hotkey = (defaults.data(forKey: "hotkey")).flatMap { try? JSONDecoder().decode(KeyCombo.self, from: $0) } ?? .default
@@ -43,6 +45,7 @@ final class AppSettings: ObservableObject {
         listInfo = defaults.string(forKey: "listInfo").flatMap(ListInfo.init) ?? .kind
         appearance = defaults.string(forKey: "appearance").flatMap(Appearance.init) ?? .system
         pickerPosition = defaults.string(forKey: "pickerPosition").flatMap(PickerPosition.init) ?? .caret
+        pickerOnlyAI = defaults.bool(forKey: "pickerOnlyAI")
     }
 
     private func save<T: Encodable>(_ value: T, _ key: String) {
@@ -65,12 +68,12 @@ final class AppSettings: ObservableObject {
 
     // MARK: - 試作版からの引き継ぎ (初回だけ)
 
-    /// 試作版の ~/.ai-clipboard/config.json の hotkey と history.jsonl を取り込む。
+    /// 試作版の保存先 (PreviousName.prototypeDirectory) の config.json の hotkey と history.jsonl を取り込む。
     func migrateLegacy(into store: Store) {
         // AICLIP_HOME で別の保存先を使っている時 (テストなど) は、本物の履歴の引き継ぎ済みの印を付けない
         guard !defaults.bool(forKey: "legacyMigrated"), ProcessInfo.processInfo.environment["AICLIP_HOME"] == nil else { return }
         defaults.set(true, forKey: "legacyMigrated")
-        let legacy = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".ai-clipboard")
+        let legacy = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(PreviousName.prototypeDirectory)
         _ = try? store.importLegacyJSONL(legacy.appendingPathComponent("history.jsonl"))
         if let data = try? Data(contentsOf: legacy.appendingPathComponent("config.json")),
            let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],

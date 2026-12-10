@@ -35,7 +35,9 @@ public struct Integrations {
         }
     }
 
-    public static let serverName = "ai-clipboard"
+    public static let serverName = "aiclip"
+    /// 改名前の登録名。登録・解除の時に一緒に消す。
+    static let previousServerNames = PreviousName.serverNames
 
     let home: URL
     let aiclipPath: String
@@ -82,6 +84,17 @@ public struct Integrations {
         }
     }
 
+    /// 改名前の名前で登録したままか。アプリは起動時に、新しい名前で登録し直す。
+    public func hasPreviousRegistration(_ client: Client) -> Bool {
+        let servers: [String: Any]?
+        switch client {
+        case .claudeCode: servers = (try? readJSON(claudeCodeState))?["mcpServers"] as? [String: Any]
+        case .claudeDesktop, .cursor: servers = (try? readJSON(client == .cursor ? cursorConfig : claudeDesktopConfig))?["mcpServers"] as? [String: Any]
+        case .vscode: servers = (try? readJSON(vscodeConfig))?["servers"] as? [String: Any]
+        }
+        return Integrations.previousServerNames.contains { servers?[$0] != nil }
+    }
+
     /// そのツールが入っていそうか (設定フォルダがあるか)。オンボーディングで既定のチェックに使う。
     public func looksAvailable(_ client: Client) -> Bool {
         let fm = FileManager.default
@@ -100,7 +113,9 @@ public struct Integrations {
         switch client {
         case .claudeCode:
             guard let claude = claudePath() else { throw Failure.claudeNotFound }
-            _ = run(claude, ["mcp", "remove", "--scope", "user", Integrations.serverName]) // 古い登録が残っていれば消す
+            for name in [Integrations.serverName] + Integrations.previousServerNames { // 古い登録が残っていれば消す
+                _ = run(claude, ["mcp", "remove", "--scope", "user", name])
+            }
             let (code, out) = run(claude, ["mcp", "add", "--scope", "user", Integrations.serverName, "--", aiclipPath, "mcp"])
             guard code == 0 else { throw Failure.commandFailed(out) }
             try editJSON(claudeCodeSettings) { settings in
@@ -115,12 +130,14 @@ public struct Integrations {
         case .claudeDesktop, .cursor:
             try editJSON(client == .cursor ? cursorConfig : claudeDesktopConfig) { config in
                 var servers = config["mcpServers"] as? [String: Any] ?? [:]
+                Integrations.previousServerNames.forEach { servers[$0] = nil }
                 servers[Integrations.serverName] = server
                 config["mcpServers"] = servers
             }
         case .vscode:
             try editJSON(vscodeConfig) { config in
                 var servers = config["servers"] as? [String: Any] ?? [:]
+                Integrations.previousServerNames.forEach { servers[$0] = nil }
                 servers[Integrations.serverName] = server.merging(["type": "stdio"]) { a, _ in a }
                 config["servers"] = servers
             }
@@ -131,7 +148,9 @@ public struct Integrations {
         switch client {
         case .claudeCode:
             if let claude = claudePath() {
-                _ = run(claude, ["mcp", "remove", "--scope", "user", Integrations.serverName])
+                for name in [Integrations.serverName] + Integrations.previousServerNames {
+                    _ = run(claude, ["mcp", "remove", "--scope", "user", name])
+                }
             }
             guard FileManager.default.fileExists(atPath: claudeCodeSettings.path) else { return }
             try editJSON(claudeCodeSettings) { settings in
@@ -148,7 +167,7 @@ public struct Integrations {
             guard FileManager.default.fileExists(atPath: file.path) else { return }
             try editJSON(file) { config in
                 var servers = config[key] as? [String: Any] ?? [:]
-                servers[Integrations.serverName] = nil
+                ([Integrations.serverName] + Integrations.previousServerNames).forEach { servers[$0] = nil }
                 config[key] = servers
             }
         }

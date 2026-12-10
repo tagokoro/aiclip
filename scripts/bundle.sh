@@ -1,25 +1,25 @@
 #!/bin/sh
-# AI Clipboard.app を build/ に組み立てる。aiclip (MCP・フック用の CLI) を同梱する。
+# aiclip.app を build/ に組み立てる。aiclip (MCP・フック用の CLI) を同梱する。
 #   --install  ~/Applications に置く (動いていれば終了してから置き換える)
 #   SIGN_IDENTITY  署名に使う証明書の名前 (Developer ID に切り替えた時用)
-#   SIGN_P12 / SIGN_P12_PASSWORD  自己署名の証明書。省略時は ~/.ai-clipboard-signing のもの、それもなければアドホック署名
+#   SIGN_P12 / SIGN_P12_PASSWORD  自己署名の証明書。省略時は ~/.aiclip-signing のもの、それもなければアドホック署名
 set -e
 MODE="$1" # 署名の途中で set -- を使うので、先に取っておく
 cd "$(dirname "$0")/.."
 VERSION="${VERSION:-0.1.0}"
-APP="build/AI Clipboard.app"
+APP="build/aiclip.app"
 # 自動更新の情報。GitHub Releases の最新のリリースに appcast.xml を添付する
-FEED_URL="${FEED_URL:-https://github.com/tagokoro/ai-clipboard/releases/latest/download/appcast.xml}"
+FEED_URL="${FEED_URL:-https://github.com/tagokoro/aiclip/releases/latest/download/appcast.xml}"
 
 # Apple シリコンと Intel の両方で動くようにする
 BUILD="swift build -c release --arch arm64 --arch x86_64"
-$BUILD --product AIClipboardApp
+$BUILD --product AiclipApp
 $BUILD --product aiclip
 BIN="$($BUILD --show-bin-path)"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
-cp "$BIN/AIClipboardApp" "$APP/Contents/MacOS/AIClipboard"
+cp "$BIN/AiclipApp" "$APP/Contents/MacOS/AiclipApp"
 cp "$BIN/aiclip" "$APP/Contents/MacOS/aiclip"
 ditto "$BIN/Frameworks/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
 # 画面の文字列。英語は訳から作る。日本語は原文 (キー) をそのまま値にした表を作る。
@@ -34,12 +34,12 @@ cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleIdentifier</key><string>com.aiclipboard.app</string>
-  <key>CFBundleName</key><string>AI Clipboard</string>
-  <key>CFBundleDisplayName</key><string>AI Clipboard</string>
+  <key>CFBundleIdentifier</key><string>com.aiclip.app</string>
+  <key>CFBundleName</key><string>aiclip</string>
+  <key>CFBundleDisplayName</key><string>aiclip</string>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>ja</string></array>
-  <key>CFBundleExecutable</key><string>AIClipboard</string>
+  <key>CFBundleExecutable</key><string>AiclipApp</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
@@ -53,7 +53,7 @@ EOF
 
 # 署名に使う証明書。SIGN_IDENTITY があればそれ (Developer ID に切り替えた時用)、
 # 自己署名の証明書 (scripts/make-signing-cert.sh) があればそれ、どちらもなければアドホック署名
-SIGN_P12="${SIGN_P12:-${AICLIP_SIGNING_DIR:-$HOME/.ai-clipboard-signing}/identity.p12}"
+SIGN_P12="${SIGN_P12:-${AICLIP_SIGNING_DIR:-$HOME/.aiclip-signing}/identity.p12}"
 KC=""
 if [ -n "$SIGN_IDENTITY" ]; then
   IDENTITY="$SIGN_IDENTITY"
@@ -76,8 +76,8 @@ elif [ -f "$SIGN_P12" ]; then
   security set-key-partition-list -S apple-tool:,apple: -s -k "$KC_PASSWORD" "$KC" >/dev/null
   eval "set -- $ORIG_KEYCHAINS"
   security list-keychains -d user -s "$@" "$KC"
-  # 自己署名の証明書は信頼されていないので名前では選べない。SHA-1 で指定する
-  IDENTITY="$(security find-identity -p codesigning "$KC" | awk '/"AI Clipboard Self-Signed"/ { print $2; exit }')"
+  # 自己署名の証明書は信頼されていないので名前では選べない。一時的なキーチェーンにはこの証明書しかないので、その SHA-1 で指定する
+  IDENTITY="$(security find-identity -p codesigning "$KC" | awk '/^ +1\) / { print $2; exit }')"
 else
   IDENTITY="-"
 fi
@@ -95,9 +95,9 @@ codesign -dr - "$APP" 2>/dev/null | sed 's/^/署名の要件: /'
 echo "組み立てました: $APP"
 
 if [ "$MODE" = "--install" ]; then
-  pkill -f "AI Clipboard.app/Contents/MacOS/AIClipboard" 2>/dev/null && sleep 1 || true
+  pkill -f "aiclip.app/Contents/MacOS/AiclipApp" 2>/dev/null && sleep 1 || true
   mkdir -p "$HOME/Applications"
-  rm -rf "$HOME/Applications/AI Clipboard.app"
+  rm -rf "$HOME/Applications/aiclip.app"
   cp -R "$APP" "$HOME/Applications/"
-  echo "置きました: $HOME/Applications/AI Clipboard.app"
+  echo "置きました: $HOME/Applications/aiclip.app"
 fi

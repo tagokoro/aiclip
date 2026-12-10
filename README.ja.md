@@ -1,4 +1,4 @@
-# AI Clipboard
+# aiclip
 
 [English](README.md) | 日本語
 
@@ -12,12 +12,12 @@ AI の回答から「あなたが手で持ち出すもの」（自分で実行�
 
 対応 OS は macOS 13 以降です（Apple シリコンと Intel の両方）。
 
-1. [Releases](https://github.com/tagokoro/ai-clipboard/releases/latest) から `AI-Clipboard-<バージョン>.dmg` をダウンロードします。
-2. DMG を開き、AI Clipboard を Applications フォルダにドラッグします。
+1. [Releases](https://github.com/tagokoro/aiclip/releases/latest) から `aiclip-<バージョン>.dmg` をダウンロードします。
+2. DMG を開き、aiclip を Applications フォルダにドラッグします。
 3. 初めて開く時は「開発元を確認できない」と止められます。Apple の公証を受けていないためで、次のどれかで開けます。
    - **macOS 15 以降**: 一度開こうとして止められた後、「システム設定 → プライバシーとセキュリティ」の下の方にある「このまま開く」を押します。
    - **macOS 13・14**: Finder で Control キーを押しながらアプリをクリックし、「開く」を選びます。
-   - **ターミナルを使う場合**: `xattr -dr com.apple.quarantine "/Applications/AI Clipboard.app"`
+   - **ターミナルを使う場合**: `xattr -dr com.apple.quarantine "/Applications/aiclip.app"`
 
 初回はオンボーディングが開き、アクセシビリティの許可、呼び出すキー、AI ツールとの接続を順に設定します。あとからメニューバーのアイコン →「設定…」で変えられます。
 
@@ -27,21 +27,21 @@ AI の回答から「あなたが手で持ち出すもの」（自分で実行�
 
 ## プライバシー
 
-- 履歴は手元の `~/Library/Application Support/AI Clipboard/history.sqlite` にだけ保存します。
+- 履歴は手元の `~/Library/Application Support/aiclip/history.sqlite` にだけ保存します。
 - 利用状況などの情報は送りません。外へ出る通信は、更新の確認で GitHub の appcast.xml を取りに行くことだけです。
 - パスワード管理アプリが「記録しない」と印を付けたコピーと、API キーやパスワードらしき内容は記録しません。
 
 ## 組み立てと起動（開発中）
 
 ```bash
-./scripts/bundle.sh            # build/AI Clipboard.app を作る
+./scripts/bundle.sh            # build/aiclip.app を作る
 ./scripts/bundle.sh --install  # ~/Applications に置く
-open ~/Applications/"AI Clipboard.app"
+open ~/Applications/"aiclip.app"
 ```
 
 ## コマンドラインの aiclip
 
-アプリに同梱されています（`AI Clipboard.app/Contents/MacOS/aiclip`）。
+アプリに同梱されています（`aiclip.app/Contents/MacOS/aiclip`）。
 
 | コマンド | 内容 |
 |---|---|
@@ -69,6 +69,6 @@ swift test   # ストア、MCP、フックの判定 (Tests/ClipCoreTests/Scenari
 
 ## リリース（メンテナー向け）
 
-1. 最初の一度だけ `scripts/make-signing-keys.sh` で、アプリに署名する自己署名の証明書と、Sparkle の鍵を作ります（`~/.ai-clipboard-signing`）。なくすと利用者の許可や自動更新に響くので、別の場所にもバックアップします。
+1. 最初の一度だけ `scripts/make-signing-keys.sh` で、アプリに署名する自己署名の証明書と、Sparkle の鍵を作ります（`~/.aiclip-signing`）。なくすと利用者の許可や自動更新に響くので、別の場所にもバックアップします。
 2. GitHub の Secrets に `SIGN_P12_BASE64`・`SIGN_P12_PASSWORD`・`SPARKLE_ED_KEY` を登録します（`.github/workflows/release.yml` を参照）。
 3. `v0.2.0` のようなタグを push すると、CI が署名した DMG と appcast.xml を GitHub Release に添付します。手元では `VERSION=0.2.0 scripts/release.sh` で同じものを `build/release/` に作れます。

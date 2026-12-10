@@ -1,8 +1,8 @@
-# AI Clipboard を一般配布できる形にし、AI が保存する判断基準を設計する
+# aiclip を一般配布できる形にし、AI が保存する判断基準を設計する
 
 ## Context
 
-今の AI Clipboard は自分の Mac だけで動く試作です。
+今の aiclip は自分の Mac だけで動く試作です。
 - `~/ai-clipboard/aiclip.py`: MCP サーバー、Stop フック、クリップボード監視、ブラウザ用ビューアー
 - `~/ai-clipboard/picker/main.swift`: ⌥V で開くポップアップ
 
@@ -112,14 +112,14 @@ Package.swift
 Sources/
   ClipCore/        モデル、SQLite ストア、重複排除、言語推定、秘密情報の検出、フックの判定ロジック
   aiclip/          CLI: mcp / hook claude-code / list / show / copy / install <client>
-  AIClipboardApp/  メニューバー、ポップアップ、履歴ウィンドウ、クリップボード監視、設定、オンボーディング
+  AiclipApp/  メニューバー、ポップアップ、履歴ウィンドウ、クリップボード監視、設定、オンボーディング
 Tests/ClipCoreTests/
 eval/
 scripts/           release.sh（署名、公証、DMG、appcast）
 ```
 
-- **CLI は `AI Clipboard.app/Contents/MacOS/aiclip` に同梱**します。MCP の設定はこの絶対パスを指すので、Python も別のインストールも要りません。設定から `/usr/local/bin/aiclip` にリンクを張ることもできます。
-- **ストア**: `~/Library/Application Support/AI Clipboard/history.sqlite` に置きます。WAL モードで複数プロセスから安全に読み書きし、FTS5 で全文検索します。CLI が書き込んだら `notify_post` でアプリに知らせ、ポップアップと履歴ウィンドウを更新します。
+- **CLI は `aiclip.app/Contents/MacOS/aiclip` に同梱**します。MCP の設定はこの絶対パスを指すので、Python も別のインストールも要りません。設定から `/usr/local/bin/aiclip` にリンクを張ることもできます。
+- **ストア**: `~/Library/Application Support/aiclip/history.sqlite` に置きます。WAL モードで複数プロセスから安全に読み書きし、FTS5 で全文検索します。CLI が書き込んだら `notify_post` でアプリに知らせ、ポップアップと履歴ウィンドウを更新します。
 - **以前のデータ**: 初回起動時に `~/.ai-clipboard/history.jsonl` があれば取り込みます。
 - **MCP**: 公式の Swift SDK は Swift 6.1 以上が必要で、手元の Swift 5.10 ではビルドできません。そのため、stdio の JSON-RPC を自前で実装します（`aiclip.py` の `run_mcp` / `mcp_handle` を移植）。`instructions` と、Part A の新しい入力項目を実装します。
 
@@ -157,7 +157,7 @@ scripts/           release.sh（署名、公証、DMG、appcast）
 - **初回起動の案内**: 公証していないので、初回は「開発元を確認できない」と止められます。README とダウンロードページに次の手順を画像付きで載せます。
   - macOS 15 以降: 開こうとして止められた後、「システム設定 → プライバシーとセキュリティ」の「このまま開く」を押す
   - macOS 14 以前: Control キーを押しながらクリックして「開く」を選ぶ
-  - ターミナルを使える人向け: `xattr -dr com.apple.quarantine "/Applications/AI Clipboard.app"`
+  - ターミナルを使える人向け: `xattr -dr com.apple.quarantine "/Applications/aiclip.app"`
 - **Homebrew は署名に切り替えた後で対応します。** Homebrew は公証していない cask の扱いを厳しくしているためです。
 - **CI**: GitHub Actions の macOS ランナーで、PR ごとにビルドとテストを回します。タグを打つと `scripts/release.sh` で、自己署名の証明書による署名、DMG 作成、appcast の生成、GitHub Release への添付まで行います。
 - **後で署名・公証に切り替える時**: Apple Developer Program（年 99 ドル）に登録し、`release.sh` の署名を Developer ID に替え、hardened runtime と公証（notarytool、staple）を足すだけで済むようにしておきます。署名の要件が変わるので、切り替え時に一度だけ許可し直してもらう必要があり、リリースノートで案内します。

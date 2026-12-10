@@ -216,7 +216,8 @@ final class Picker: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSSear
     // MARK: 検索・キー操作
 
     func filter() {
-        shown = (try? store.items(search: search.stringValue, limit: settings.pickerLimit)) ?? []
+        shown = (try? store.items(search: search.stringValue, limit: settings.pickerLimit,
+                                   sources: settings.pickerOnlyAI ? [.mcp, .hook] : [])) ?? []
         if search.stringValue.isEmpty { isEmptyStore = shown.isEmpty }
         expanded = -1
         table.reloadData()

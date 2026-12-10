@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "AIClipboard",
+    name: "aiclip",
     platforms: [.macOS(.v13)],
     products: [
         .executable(name: "aiclip", targets: ["aiclip"]),
-        .executable(name: "AIClipboardApp", targets: ["AIClipboardApp"]),
+        .executable(name: "AiclipApp", targets: ["AiclipApp"]),
         .library(name: "ClipCore", targets: ["ClipCore"]),
     ],
     dependencies: [
@@ -16,7 +16,7 @@ let package = Package(
         .target(name: "ClipCore", linkerSettings: [.linkedLibrary("sqlite3")]),
         .executableTarget(name: "aiclip", dependencies: ["ClipCore"]),
         .executableTarget(
-            name: "AIClipboardApp",
+            name: "AiclipApp",
             dependencies: ["ClipCore", .product(name: "Sparkle", package: "Sparkle")],
             // Sparkle.framework は bundle.sh が Contents/Frameworks に入れる
             linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
