@@ -36,6 +36,8 @@ func openStore() -> Store {
 
 func pick(_ store: Store, _ arg: String?) -> ClipItem {
     let items = (try? store.items()) ?? []
+    // 0 件だと 1...0 の範囲を作れずに落ちるので、先に止める
+    guard !items.isEmpty else { fail("履歴に項目がありません") }
     guard let n = arg.flatMap(Int.init), (1...items.count).contains(n) else {
         fail("番号は 1〜\(items.count) で指定してください")
     }
