@@ -4,7 +4,7 @@ English | [日本語](clipboard-watcher.ja.md)
 
 ## Purpose
 
-Lets the user paste what they copied by hand from the same history as what the AI saved. It can be turned off with "Also record things you copy yourself (not recommended)" in Settings → Privacy (on by default). This one setting decides both whether hand copies are recorded and whether they appear in the popup: whatever is recorded always appears.
+Lets the user paste what they copied by hand from the same history as what the AI saved. It is off by default and turned on with "Also record things you copy yourself (not recommended)" in Settings → Privacy. This one setting decides both whether hand copies are recorded and whether they appear in the popup: whatever is recorded always appears.
 
 The setting is labeled not recommended. Hand copies can include passwords and personal information that the secret check misses, and the history is stored unencrypted, so AI tools that can read files (Claude Code and the like) can read it. To limit this:
 
@@ -30,6 +30,7 @@ The setting is labeled not recommended. Hand copies can include passwords and pe
 
 ## Design decisions
 
+- **Off by default**: the app's core is pasting what the AI saved, and recording hand copies is labeled not recommended. Users who do nothing shouldn't end up with passwords piling up in a file AI tools can read.
 - **One setting for recording and showing**: there used to be a separate "only show what AI saved" popup setting. Recording hand copies while hiding them left the user thinking they weren't kept, even though AI tools could still read them from the history file.
 - **Watch inside the app**: the prototype used an external script; inside the app it needs no extra process or permission.
 - **Poll at an interval**: macOS has no notification for clipboard changes. Comparing a counter is cheap.
