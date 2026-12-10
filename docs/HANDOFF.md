@@ -6,7 +6,7 @@
 
 | 段階 | 状態 |
 |---|---|
-| 試作（Python・ブラウザのビューアー・最初の Swift ポップアップ） | 済み。`legacy/` に移した |
+| 試作（Python・ブラウザのビューアー・最初の Swift ポップアップ） | 済み。`legacy/` に移した後、2026-12-10 に消した（git の履歴には残っている） |
 | M1 土台（ClipCore・MCP・フックの判定・テスト） | 済み |
 | M2 アプリ（呼び出すキーの設定・ポップアップ・監視・履歴ウィンドウ・設定・オンボーディング・install・英語対応） | 済み。⌥V で開き Enter で貼れることをユーザーが確認した |
 | M3 配布（自己署名・DMG・Sparkle・CI・README） | ほぼ済み。残りは Secrets の登録、CI の初回実行、Sparkle で実際に更新を届ける確認（下記） |
@@ -56,7 +56,7 @@
 - バンドル ID が変わるので、新しいアプリを入れるとアクセシビリティの許可を取り直すことになる。旧アプリは自分で消す（両方起動すると ⌥V を取り合う）。
 - 証明書は作り直していない。署名者の名前は旧名の「AI Clipboard Self-Signed」のまま。`bundle.sh` は名前でなく一時キーチェーンの最初の証明書を使うようにした。公開前に作り直すなら `make-signing-keys.sh`（既定の名前は「Paste Proxy Self-Signed」）。作り直すと GitHub Secrets も入れ直す。
 - GitHub のリポジトリも `tagokoro/pasteproxy` に改名し、`origin` を向け直した。旧 URL は GitHub が転送する。
-- `legacy/`（Python 版の試作）と、試作版のデータの場所 `~/.ai-clipboard`、リポジトリを置いているフォルダ `~/ai-clipboard` は実在の名前なので変えていない。
+- 試作版のデータの場所 `~/.ai-clipboard`、リポジトリを置いているフォルダ `~/ai-clipboard` は実在の名前なので変えていない。
 - `Guidelines.swift`（AI に渡す文）は名前だけ変えた。`eval/run.sh`（有料）は流していない。
 
 ## 途中で決まったこと（計画ファイルにも反映済み）

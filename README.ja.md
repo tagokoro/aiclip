@@ -65,8 +65,6 @@ swift test   # ストア、MCP、フックの判定 (Tests/ClipCoreTests/Scenari
 
 画面の文字列を足したり変えたりしたら、`scripts/sync-strings.sh` で `Resources/Localizable.xcstrings` に集め、英語の訳を埋めます。
 
-`legacy/` は最初の試作（Python 版）です。
-
 ## リリース（メンテナー向け）
 
 1. 最初の一度だけ `scripts/make-signing-keys.sh` で、アプリに署名する自己署名の証明書と、Sparkle の鍵を作ります（`~/.aiclip-signing`）。なくすと利用者の許可や自動更新に響くので、別の場所にもバックアップします。
